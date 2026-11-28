@@ -68,6 +68,28 @@ To maintain visual clarity across the physical layout, the circuit is color-code
 ) <fig-primitives>
 
 == Modular Circuit Architecture
+Rather than wiring a monolithic 4-bit truth table, the physical adder is assembled hierarchically from three modular layers:
+
+1. *Half Adder:* Combines one `XOR` gate and one `AND` gate sharing inputs $A$ and $B$ to produce a single sum bit ($S = A plus B$) and a carry bit ($C = A and B$).
+2. *Full Adder:* Cascades two Half Adders to incorporate an incoming carry bit ($C_"in"$). The first Half Adder computes $A + B$, the second adds $C_"in"$ to that intermediate sum, and a Redstone dust junction (`OR`) merges both carry outputs into $C_"out"$.
+3. *4-Bit Ripple Carry Adder:* Connects four Full Adders in series. The initial carry-in of the least significant bit ($b_0$) is grounded to `false` ($0$), while each stage's $C_"out"$ feeds directly into the $C_"in"$ of the next stage along the purple carry bus, terminating at the leftmost output lamp.
+
+@fig-adders illustrates the isolated Half Adder and Full Adder modules under active carry-generating states, while @fig-4bit-top presents the top-down schematic of the complete 4-bit cascade.
+
+#figure(
+  grid(
+    columns: (1fr, 1fr),
+    gutter: 8pt,
+    image("images/half_adder_11.png", width: 100%),
+    image("images/full_adder_111.png", width: 100%),
+  ),
+  caption: [Top-down views of the modular adder stages: Half Adder computing $1 + 1 = 10_2$ (left) and Full Adder computing $1 + 1 + 1 = 11_2$ (right).],
+) <fig-adders>
+
+#figure(
+  image("images/4bit_1011_0110.png", width: 100%),
+  caption: [Top-down schematic view of the 4-bit Ripple Carry Adder computing $1011_2 + 0110_2 = 10001_2$, highlighting the purple carry-propagation bus across all four Full Adder stages.],
+) <fig-4bit-top>
 
 
 == Empirical Hardware Validation
