@@ -31,7 +31,13 @@ This work focuses on the steady-state combinational logic of a 4-bit Ripple Carr
 
 = System Model and Redstone Mechanics
 == Redstone Primitives and Boolean Abstraction
+In _Minecraft_, Redstone components transmit discrete signal strengths ranging from $0$ (unpowered) to $15$ (fully powered). For combinational logic modeling, we abstract this range into binary Boolean states: any unpowered wire ($0$) represents logical `false` ($0$), while any powered wire ($>0$) represents logical `true` ($1$). Redstone repeaters are placed along long buses to restore signal strength to $15$ and enforce unidirectional signal flow, preventing unintended back-propagation.
 
+Using these binary abstractions, four foundational logic gates are constructed and mapped directly to Boolean operations:
+- *Inverter (`NOT`):* A single Redstone torch attached to an input block outputs `true` if and only if the input block is unpowered ($not A$).
+- *Disjunction (`OR`):* Converging two isolated Redstone dust lines onto a shared output wire yields `true` whenever either input is powered ($A or B$).
+- *Conjunction (`AND`):* Constructed via De Morgan's Law by feeding two input torches into a shared dust line and inverting the result with a third output torch ($not(not A or not B) equiv A and B$).
+- *Exclusive Disjunction (`XOR`):* Constructed by combining two `AND` branches with inverted counterparts into a shared `OR` output ($(A and not B) or (not A and B) equiv A xor B)$.
 
 == Modular Circuit Architecture
 
