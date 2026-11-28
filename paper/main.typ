@@ -337,5 +337,8 @@ Because this formalization models the Redstone circuit as a pure combinational f
 
 = Conclusion
 
+This project demonstrated the end-to-end formal verification of a 4-bit Minecraft Redstone Ripple Carry Adder using the Rocq Prover. By abstracting physical in-game components: Redstone torches, dust junctions, and composite gates, into a modular three-layer formalization, we mechanically proved Component Equivalence (`Primitives.v`), Arithmetic Correctness (`Adders.v` and `RippleCarry4Bit.v`), and Carry-Out Integrity (`RippleCarry4Bit.v`) across all 256 possible 4-bit input states. Combining compositional lemmas with automated integer arithmetic (`lia`) eliminated the need for brute-force state enumeration while maintaining a clear 1:1 correspondence with the physical build.
+
+Future work can extend this verified foundation in two directions: expanding the circuit into a full 4-bit Arithmetic Logic Unit (ALU) by formalizing a multiplexer, bitwise logic operations, and two's-complement subtraction, or incorporating a discrete-time state machine model to formally verify worst-case Redstone tick latency and glitch-free propagation across the carry chain.
 
 #bibliography("references.yml", title: "9   References", full: true, style: "ieee")
