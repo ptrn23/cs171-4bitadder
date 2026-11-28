@@ -42,7 +42,7 @@ This work looks at the settled behavior of a 4-bit Ripple Carry Adder, meaning t
 - *Arithmetic Correctness (`Adders.v`, `RippleCarry4Bit.v`):* We build a Half Adder and a Full Adder, and then chain four Full Adders into a 4-bit adder. We prove that the value on the output lamps, including the carry-out lamp, equals $A + B$ for every pair of 4-bit inputs.
 - *Carry-Out Integrity (`RippleCarry4Bit.v`):* We prove that the carry-out lamp is on if and only if $A + B$ is greater than 15, the largest value that fits in 4 bits.
 
-I also built the circuit myself. Every component was assembled by hand in _Minecraft_ from circuit diagrams alone, so the build verified here is my own work. All Rocq proof files and the _Minecraft_ world save are publicly available at #link("https://github.com/ptrn23/cs171-4bitadder")[`github.com/ptrn23/cs171-4bitadder`].
+I also built the circuit myself. Every component was assembled by hand in _Minecraft_ from circuit diagrams alone, so the build verified here is my own work. All Rocq proof files and the _Minecraft_ world save are publicly available at #link("https://github.com/ptrn23/cs171-4bitadder")[`github.com/ptrn23/cs171-4bitadder`]. The _Minecraft_ world is on version 26.3.
 
 
 = System Model and Redstone Mechanics
