@@ -24,3 +24,12 @@ Open the repository in VS Code using the included `.devcontainer` (Docker + VsCo
 ```bash
 coq_makefile -f _CoqProject -o Makefile
 make
+```
+
+## Minecraft World Save
+
+* **File:** [`world/4bit_adder_world.zip`](https://www.google.com/search?q=world/4bit_adder_world.zip)
+* **Version:** Minecraft Java Edition **26.3**
+* **Usage:** Extract the zip archive into your `.minecraft/saves/` directory and open it in Creative mode.
+
+![Thank you!](paper/images/thank_you.png)
