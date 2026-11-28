@@ -49,7 +49,6 @@ codecrafted-port:
   author: pkalman00
   url:
     value: https://www.curseforge.com/minecraft/texture-packs/codecrafted-modern-port
-    date: 2026-11-28
 
 codecrafted-orig:
   type: web
@@ -57,7 +56,6 @@ codecrafted-orig:
   author: CodeCrafted
   url:
     value: https://codecrafted.net
-    date: 2026-11-28
 
 inductiveload-half-adder:
   type: artwork
@@ -82,3 +80,12 @@ cburnett-ripple-carry:
   url: "https://wikimedia.org"
   publisher: "Wikimedia Commons"
   note: "Licensed under CC BY-SA 3.0 (https://creativecommons.org)"
+
+minecraft-425-million-sift-dimension:
+  type: web
+  title: "As Minecraft sells over 425 million copies and attracts 300,000 new players a day, the evergreen sandbox game is getting its first dimension in 14 years"
+  author: Kaan Serin
+  date: 2026-09-27
+  url:
+    value: https://gamesradar.com
+    date: 2026-11-28
