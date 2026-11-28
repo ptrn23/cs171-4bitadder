@@ -93,6 +93,31 @@ Rather than wiring a monolithic 4-bit truth table, the physical adder is assembl
 
 
 == Empirical Hardware Validation
+Prior to formal verification, the physical Minecraft build was subjected to a targeted six-case hardware stress test to rule out spatial wiring defects such as signal decay, reversed repeaters, or adjacent-lane crosstalk. As detailed below, the build passed every empirical check—including the worst-case full-chain carry ripple ($0001_2 + 1111_2 = 10000_2$) and maximum saturation ($1111_2 + 1111_2 = 11110_2$), both shown in @fig-stress-tests. While these tests establish high empirical confidence in the physical construction, formally guaranteeing correctness across all 256 possible input states requires the mechanized Rocq proofs detailed in the following section.
+
+#academic-table(
+  columns: (1.2fr, 1.1fr, 0.9fr, 1.5fr),
+  caption: [Empirical 6-Case Hardware Stress Test Results],
+  table.header(
+    [*Test Case*], [*Inputs ($A + B$)*], [*Output*], [*Target Fault Class*],
+  ),
+  [Zero Identity], [`0000 + 0000`], [`00000`], [Stuck-at-1 / inverted torches],
+  [Worst-Case Ripple], [`1111 + 0001`], [`10000`], [Full 4-stage carry propagation],
+  [Max Saturation], [`1111 + 1111`], [`11110`], [Simultaneous full-gate load],
+  [Zero-Carry], [`1010 + 0101`], [`01111`], [Inter-lane signal crosstalk],
+  [Commutativity], [`0001 + 1111`], [`10000`], [Input bus symmetry],
+  [Walking Ones], [`0001`..`1000` + `0`], [`00001`..`01000`], [Bit-order lane swaps],
+)
+
+#figure(
+  grid(
+    columns: (1fr, 1fr),
+    gutter: 8pt,
+    image("images/4bit_0001_1111.png", width: 100%),
+    image("images/4bit_1111_1111.png", width: 100%),
+  ),
+  caption: [In-game empirical stress tests: worst-case carry propagation $0001_2 + 1111_2 = 10000_2$ (left) and maximum saturation $1111_2 + 1111_2 = 11110_2$ (right).],
+) <fig-stress-tests>
 
 
 = Property Specification
