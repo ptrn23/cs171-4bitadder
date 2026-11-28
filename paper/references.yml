@@ -1,0 +1,84 @@
+pratt1995:
+  type: article
+  title: Anatomy of the Pentium Bug
+  author: "Pratt, Vaughan R."
+  date: 1995
+  page-range: 97-107
+  parent:
+    type: proceedings
+    title: "TAPSOFT'95: Theory and Practice of Software Development"
+    volume: 915
+    publisher: Springer
+
+kaivola2009:
+  type: article
+  title: Replacing Testing with Formal Verification in Intel Core i7 Processor Execution Engine Validation
+  author:
+    - "Kaivola, Roope"
+    - "Ghughal, Rajnish"
+    - "Narasimhan, Naren"
+    - "Telfer, Amber"
+    - "Whittemore, Jesse"
+    - "Pandav, Sudhindra"
+    - "Slobodová, Anna"
+    - "Taylor, Christopher"
+    - "Frolov, Vladimir"
+    - "Reeber, Erik"
+    - "Naik, Armaghan"
+  date: 2009
+  page-range: 414-429
+  doi: 10.1007/978-3-642-02658-4_32
+  parent:
+    type: proceedings
+    title: Computer Aided Verification (CAV 2009)
+    volume: 5643
+    publisher: Springer
+
+bertot2004:
+  type: book
+  title: "Interactive Theorem Proving and Program Development: Coq'Art: The Calculus of Inductive Constructions"
+  author:
+    - "Bertot, Yves"
+    - "Castéran, Pierre"
+  date: 2004
+  publisher: Springer
+
+codecrafted-port:
+  type: web
+  title: CodeCrafted modern port
+  author: pkalman00
+  url:
+    value: https://www.curseforge.com/minecraft/texture-packs/codecrafted-modern-port
+    date: 2026-11-28
+
+codecrafted-orig:
+  type: web
+  title: CodeCrafted resource pack
+  author: CodeCrafted
+  url:
+    value: https://codecrafted.net
+    date: 2026-11-28
+
+inductiveload-half-adder:
+  type: artwork
+  title: "Basic Half Adder Circuit (Half_Adder.svg)"
+  author: "Inductiveload"
+  url: "https://wikimedia.org"
+  publisher: "Wikimedia Commons"
+  note: "Public Domain"
+
+inductiveload-full-adder:
+  type: artwork
+  title: "Circuit Diagram of a Full Adder (Full-adder_logic_diagram.svg)"
+  author: "Inductiveload"
+  url: "https://wikimedia.org"
+  publisher: "Wikimedia Commons"
+  note: "Public Domain"
+
+cburnett-ripple-carry:
+  type: artwork
+  title: "4-bit ripple carry adder made up of four 1-bit full adders (4-bit_ripple_carry_adder.svg)"
+  author: "Cburnett"
+  url: "https://wikimedia.org"
+  publisher: "Wikimedia Commons"
+  note: "Licensed under CC BY-SA 3.0 (https://creativecommons.org)"

@@ -17,7 +17,7 @@
 = Introduction
 == Background and Motivation
 
-Adders sit at the heart of every processor. A mistake in an adder, or in the larger Arithmetic Logic Unit (ALU) that contains it, spreads to everything that depends on it. Testing every input becomes impossible as the number of bits grows. For this reason, hardware designers often use proof assistants, which are programs that check a mathematical proof step by step, to prove that a circuit always behaves correctly.
+Adders sit at the heart of every processor. A mistake in an adder, or in the larger Arithmetic Logic Unit (ALU) that contains it, spreads to everything that depends on it. Real chips have been hurt by this. In 1994, a rare error in the division unit of the Intel Pentium led to a recall of the chip @pratt1995. Testing every input becomes impossible as the number of bits grows, so hardware designers also use proof assistants, which are programs that check a mathematical proof step by step, to show that a circuit always behaves correctly. Formal verification of arithmetic circuits is now part of Intel's standard design process @kaivola2009.
 
 #figure(
   image("images/4bit_iso_1011_0110.png", width: 100%),
@@ -26,11 +26,13 @@ Adders sit at the heart of every processor. A mistake in an adder, or in the lar
 
 Industry usually describes hardware in languages such as Verilog or VHDL. But the logic inside an adder does not depend on what it is built from. _Minecraft_ Redstone works with two states, on and off, and its parts map directly onto Boolean logic gates. A Redstone torch inverts a signal (`NOT`). Two dust lines that meet give `OR`. Combining these gives `AND` and `XOR`. This makes a Redstone circuit an easy, visual way to practice reasoning about real digital hardware.
 
+We chose _Minecraft_ on purpose. It is one of the best-selling video games ever made, and almost anyone can open it and build a working circuit with no special hardware or software. That raises a question. If anyone can build circuits this way, can anyone also check them as carefully as industry does? We show that they can. Proving a circuit made of game blocks correct treats a game build as a serious design. It also shows that formal verification is not limited to industrial tools and hardware description languages. It can be used on unconventional circuits too.
+
 
 == Problem Statement and Objectives
 The usual way to test a Redstone circuit is to flip the input levers and watch the output lamps. This is slow and easy to get wrong. Even a small 4-bit adder has $2^4 times 2^4 = 256$ input combinations. Trying a few of them cannot rule out small mistakes, such as swapped bit lanes or a bug when the sum overflows.
 
-To remove this doubt, we model a 4-bit Minecraft Redstone Ripple Carry Adder in the Rocq Prover and prove it correct. Our goal is to describe the Redstone circuit as plain math, and then prove that it adds correctly for all 256 inputs.
+To remove this doubt, we model a 4-bit Minecraft Redstone Ripple Carry Adder in the Rocq Prover @bertot2004 and prove it correct. Our goal is to describe the Redstone circuit as plain math, and then prove that it adds correctly for all 256 inputs.
 
 
 == Scope and Contributions
@@ -39,6 +41,8 @@ This work looks at the settled behavior of a 4-bit Ripple Carry Adder, meaning t
 - *Component Equivalence (`Primitives.v`):* We define Redstone torches, dust junctions, and the `AND` and `XOR` gates built from them. Then we prove that each gate matches its standard Boolean truth table.
 - *Arithmetic Correctness (`Adders.v`, `RippleCarry4Bit.v`):* We build a Half Adder and a Full Adder, and then chain four Full Adders into a 4-bit adder. We prove that the value on the output lamps, including the carry-out lamp, equals $A + B$ for every pair of 4-bit inputs.
 - *Carry-Out Integrity (`RippleCarry4Bit.v`):* We prove that the carry-out lamp is on if and only if $A + B$ is greater than 15, the largest value that fits in 4 bits.
+
+We also built the circuit itself. Every component was assembled by hand in _Minecraft_ from circuit diagrams alone, so the build we verify is our own work.
 
 
 = System Model and Redstone Mechanics
@@ -86,6 +90,8 @@ Instead of wiring one large 4-bit truth table, we build the adder from three sma
 2. *Full Adder:* Two Half Adders are chained so the adder can also accept a carry-in bit ($C_"in"$). The first Half Adder adds $A + B$. The second adds $C_"in"$ to that result. A Redstone dust junction (`OR`) then combines the two carry bits into $C_"out"$.
 3. *4-Bit Ripple Carry Adder:* Four Full Adders are placed in a row. The carry-in of the lowest bit ($b_0$) is tied to `false` ($0$). Each stage's $C_"out"$ goes straight into the $C_"in"$ of the next stage along the purple carry bus. The last carry-out goes to the leftmost output lamp.
 
+We built every one of these components by hand in-game. The only guide was the circuit diagrams in @fig-adders and @fig-4bit-top. We did not copy any existing builds, world downloads, or schematic files.
+
 @fig-adders shows the Half Adder and the Full Adder on their own, using inputs that produce a carry. @fig-4bit-top shows the complete 4-bit adder from above.
 
 #figure(
@@ -98,7 +104,7 @@ Instead of wiring one large 4-bit truth table, we build the adder from three sma
     image("images/half_adder_11.png", width: 100%),
     image("images/full_adder_111.png", width: 100%),
   ),
-  caption: [The adder stages: standard logic diagrams (top) and the matching Minecraft Redstone builds seen from above (bottom). The Half Adder (left) computes $1 + 1 = 10_2$, and the Full Adder (right) computes $1 + 1 + 1 = 11_2$.],
+  caption: [The adder stages: standard logic diagrams (top @inductiveload-half-adder @inductiveload-full-adder) and the matching Minecraft Redstone builds seen from above (bottom). The Half Adder (left) computes $1 + 1 = 10_2$, and the Full Adder (right) computes $1 + 1 + 1 = 11_2$.],
 ) <fig-adders>
 
 #figure(
@@ -109,7 +115,7 @@ Instead of wiring one large 4-bit truth table, we build the adder from three sma
     image("images/4-bit_ripple_carry_adder.svg", width: 55%),
     image("images/4bit_1011_0110.png", width: 100%),
   ),
-  caption: [The complete 4-bit Ripple Carry Adder: a standard block diagram (top) and the Minecraft Redstone build seen from above (bottom), computing $1011_2 + 0110_2 = 10001_2$. The purple bus carries the carry signal through all four Full Adder stages.],
+  caption: [The complete 4-bit Ripple Carry Adder: a standard block diagram (top @cburnett-ripple-carry) and the Minecraft Redstone build seen from above (bottom), computing $1011_2 + 0110_2 = 10001_2$. The purple bus carries the carry signal through all four Full Adder stages.],
 ) <fig-4bit-top>
 
 
@@ -164,7 +170,7 @@ Record bits4 : Type := mkBits4 {
   b3 : bool
 }.
 
-(* convert a 4-bit redstone bus into its mathematical integer value *)
+(* convert a 4-bit redstone bus into its mat hematical integer value *)
 Definition bits4_to_nat (x : bits4) : nat :=
   b2n (b0 x) + 2 * b2n (b1 x) + 4 * b2n (b2 x) + 8 * b2n (b3 x).
 ```
@@ -305,15 +311,15 @@ All three modules (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`) compile 
   table.header(
     [*Theorem / Lemma*], [*Module*], [*Primary Tactics*], [*Status*],
   ),
-  [`double_torch_cancel`], [`Primitives.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
-  [`redstone_and_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
-  [`redstone_xor_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
-  [`half_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
-  [`full_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
-  [`adder_4bit_correct`], [`RippleCarry4Bit.v`], [`pose proof`, `lia`], [#text(green)[✔ Proven]],
-  [`b2n_bound` / `bits4_bound`], [`RippleCarry4Bit.v`], [`destruct`, `lia`], [#text(green)[✔ Proven]],
-  [`carry_out_integrity`], [`RippleCarry4Bit.v`], [`split`, `discriminate`, `lia`], [#text(green)[✔ Proven]],
-  [`test`], [`RippleCarry4Bit.v`], [`reflexivity`], [#text(green)[✔ Proven]],
+  [`double_torch_cancel`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
+  [`redstone_and_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
+  [`redstone_xor_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
+  [`half_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [Proven],
+  [`full_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [Proven],
+  [`adder_4bit_correct`], [`RippleCarry4Bit.v`], [`pose proof`, `lia`], [Proven],
+  [`b2n_bound` / `bits4_bound`], [`RippleCarry4Bit.v`], [`destruct`, `lia`], [Proven],
+  [`carry_out_integrity`], [`RippleCarry4Bit.v`], [`split`, `discriminate`, `lia`], [Proven],
+  [`fig1_test`], [`RippleCarry4Bit.v`], [`reflexivity`], [Proven],
 ) <tab-verification-summary>
 
 The main lesson of this work is the difference between checking every case and building on smaller proofs. The small components (`redstone_and`, `redstone_xor`, `half_adder`, and `full_adder`) have at most $2^3 = 8$ possible inputs. Here, `destruct` splits the goal into one case for each row of the truth table, and `reflexivity` closes each case by simply computing the answer.
@@ -322,7 +328,7 @@ Doing the same for the 4-bit adder would produce $2^8 = 256$ cases. That is alre
 
 
 == Concrete Execution vs. Universal Proof
-To tie the formal model back to our Minecraft build, `RippleCarry4Bit.v` includes a concrete check called `test`. It uses the same input shown in @fig-hero and @fig-4bit-top: $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$).
+To tie the formal model back to our Minecraft build, `RippleCarry4Bit.v` includes a concrete check called `fig1_test`. It uses the same input shown in @fig-hero and @fig-4bit-top: $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$).
 
 #zebraw(
   lang: [#strong[RippleCarry4Bit.v]],
@@ -344,7 +350,7 @@ Qed.
 ```
 ]
 
-`test` and the six in-game tests show that specific inputs give the right answer, but they only cover those inputs. By contrast, `adder_4bit_correct` and `carry_out_integrity` are stated for every input (`(forall a b : bits4)`). They prove that none of the 256 input pairs can give a wrong sum or a false overflow flag, including the pairs we never tried.
+`fig1_test` and the six in-game tests show that specific inputs give the right answer, but they only cover those inputs. By contrast, `adder_4bit_correct` and `carry_out_integrity` are stated for every input (`(forall a b : bits4)`). They prove that none of the 256 input pairs can give a wrong sum or a false overflow flag, including the pairs we never tried.
 
 
 == Limitations and Modeling Assumptions 
@@ -363,8 +369,6 @@ This project proved that a 4-bit Minecraft Redstone Ripple Carry Adder is correc
 Future work can build on this in two directions. The first is to grow the adder into a full 4-bit Arithmetic Logic Unit (ALU). This would add a multiplexer (a part that picks between signals), bitwise logic operations, and subtraction using two's complement. The second is to model time as discrete steps. This would let us prove how long the carry takes to settle in the worst case, and that the outputs show no glitches along the carry chain.
 
 #heading(numbering: none)[Acknowledgments]
-The author thanks the _Minecraft_ Redstone community, and MumboJumbo in particular, whose minimalist resource pack made it possible to capture clear, high-contrast figures of the circuit.
+The author thanks the _Minecraft_ Redstone community. All screenshots in this paper were taken with the CodeCrafted resource pack, using the modern port by pkalman00 @codecrafted-port of the original pack by CodeCrafted @codecrafted-orig. We chose it because its clean, high-contrast textures make Redstone wiring easy to read. We also chose it as a nod to MumboJumbo, a popular Redstone creator, who is where the author first saw the pack.
 
-#bibliography("references.yml", title: "9   References", full: true, style: "ieee")
-
-https://en.wikipedia.org/wiki/Adder_(electronics)
+#bibliography("references.yml", title: "9   References", full: true, style: "association-for-computing-machinery")
