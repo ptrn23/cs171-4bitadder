@@ -3,7 +3,7 @@
 
 #abstract-block(
   abstract: [
-    Digital arithmetic circuits are foundational to modern computing, where even a single logical defect can cause catastrophic system failures. While _Minecraft_'s Redstone system provides a discrete, Turing-complete analogue for prototyping combinational logic, validating physical circuits through manual in-game testing scales poorly and cannot guarantee correctness across all possible input states. This paper presents the physical construction and formal verification of a 4-bit _Minecraft_ Redstone Ripple Carry Adder using the Rocq Prover (formerly Coq). We abstract physical Redstone components—torches, dust junctions, and composite gates—into a modular three-layer verification pipeline (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`). Combining exhaustive case analysis for low-arity components with compositional lemmas and Linear Integer Arithmetic (`lia`) for the 4-bit cascade, we mechanically prove Component Equivalence, Arithmetic Correctness, and Carry-Out Integrity across all 256 possible input combinations without brute-force state enumeration.
+    A single mistake in an adder circuit can break everything built on top of it. _Minecraft_'s Redstone lets us build such circuits inside a game, but testing them by hand is slow and can never try every possible input. This paper builds a 4-bit _Minecraft_ Redstone Ripple Carry Adder and proves it correct with the Rocq Prover (formerly Coq). We describe each Redstone part (torches, dust junctions, and the gates made from them) as a small function, and we organize the proofs into three files: `Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`. The small gates are proved by trying every input. The 4-bit adder is proved by combining the smaller proofs with `lia`, a Rocq tactic that solves linear arithmetic. The proofs show three things: each gate matches its Boolean definition, the adder computes the correct sum, and the carry-out lamp turns on exactly when the sum is larger than 15. These results hold for all 256 input pairs, and we never check those pairs one by one.
     ],
   keywords: (
     "Formal Verification",
@@ -17,54 +17,54 @@
 = Introduction
 == Background and Motivation
 
-Digital arithmetic circuits form the foundational building blocks of modern processors, where even a single logical flaw in an adder or Arithmetic Logic Unit (ALU) can propagate into catastrophic system failures. Because exhaustive physical testing becomes infeasible as bit-widths grow, formal verification using interactive theorem provers to mathematically prove circuit invariants has become a standard methodology in hardware design.
+Adders sit at the heart of every processor. A mistake in an adder, or in the larger Arithmetic Logic Unit (ALU) that contains it, spreads to everything that depends on it. Testing every input becomes impossible as the number of bits grows. For this reason, hardware designers often use proof assistants, which are programs that check a mathematical proof step by step, to prove that a circuit always behaves correctly.
 
 #figure(
   image("images/4bit_iso_1011_0110.png", width: 100%),
-  caption: [Isometric view of the 4-bit Minecraft Redstone Ripple Carry Adder computing $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$), with the leftmost output lamp indicating an active carry-out flag.],
+  caption: [Isometric view of the 4-bit Minecraft Redstone Ripple Carry Adder computing $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$). The leftmost output lamp is on, which means the carry-out is set.],
 ) <fig-hero>
 
-While industrial verification typically targets hardware description languages such as Verilog or VHDL, the underlying combinational logic is substrate-independent. _Minecraft_'s Redstone system provides a discrete, Turing-complete environment in which physical in-game components map directly to Boolean logic gates: Redstone torches act as signal inverters (`NOT`), converging dust lines act as disjunctions (`OR`), and their combinations yield `AND` and `XOR` gates. Consequently, a Redstone circuit serves as an accessible, visual analogue for prototyping and reasoning about real-world digital hardware.
+Industry usually describes hardware in languages such as Verilog or VHDL. But the logic inside an adder does not depend on what it is built from. _Minecraft_ Redstone works with two states, on and off, and its parts map directly onto Boolean logic gates. A Redstone torch inverts a signal (`NOT`). Two dust lines that meet give `OR`. Combining these gives `AND` and `XOR`. This makes a Redstone circuit an easy, visual way to practice reasoning about real digital hardware.
 
 
 == Problem Statement and Objectives
-Validating a physical Redstone circuit through manual in-game testing, as in toggling input levers and observing output lamps, is inherently error-prone and scales poorly. Even a modest 4-bit adder possesses $2^4 times 2^4 = 256$ distinct input combinations, and empirical spot-checking cannot rule out subtle wiring defects, swapped bit lanes, or edge-case overflow bugs.
+The usual way to test a Redstone circuit is to flip the input levers and watch the output lamps. This is slow and easy to get wrong. Even a small 4-bit adder has $2^4 times 2^4 = 256$ input combinations. Trying a few of them cannot rule out small mistakes, such as swapped bit lanes or a bug when the sum overflows.
 
-To eliminate this uncertainty, this project models and formally verifies a 4-bit Minecraft Redstone Ripple Carry Adder using the Rocq Prover. The primary objective is to abstract the physical Redstone architecture into a pure mathematical specification and mechanically prove that its combinational logic guarantees exact binary addition across all 256 possible input states.
+To remove this doubt, we model a 4-bit Minecraft Redstone Ripple Carry Adder in the Rocq Prover and prove it correct. Our goal is to describe the Redstone circuit as plain math, and then prove that it adds correctly for all 256 inputs.
 
 
 == Scope and Contributions
-This work focuses on the steady-state combinational logic of a 4-bit Ripple Carry Adder, abstracting away temporal Redstone tick delays and 15-block signal strength attenuation. The primary contributions are structured as a three-layer compositional verification pipeline:
+This work looks at the settled behavior of a 4-bit Ripple Carry Adder, meaning the outputs once every signal has stopped changing. We leave out Redstone tick delays and the 15-block limit on how far a signal can travel. The proof has three parts, and each part builds on the one before it:
 
-- *Component Equivalence (`Primitives.v`):* Formalizing physical Redstone torches, dust junctions, and composite `AND`/`XOR` structures, and proving their equivalence to standard Boolean truth tables.
-- *Arithmetic Correctness (`Adders.v`, `RippleCarry4Bit.v`):* Constructing modular Half Adder and Full Adder circuits, cascading four Full Adders into a 4-bit bus, and proving that the integer value of the output strictly equals $A + B$ for all 4-bit inputs.
-- *Carry-Out Integrity (`RippleCarry4Bit.v`):* Proving the biconditional invariant that the carry-out flag is asserted if and only if the mathematical sum of the inputs exceeds the 4-bit unsigned limit of 15.
+- *Component Equivalence (`Primitives.v`):* We define Redstone torches, dust junctions, and the `AND` and `XOR` gates built from them. Then we prove that each gate matches its standard Boolean truth table.
+- *Arithmetic Correctness (`Adders.v`, `RippleCarry4Bit.v`):* We build a Half Adder and a Full Adder, and then chain four Full Adders into a 4-bit adder. We prove that the value on the output lamps, including the carry-out lamp, equals $A + B$ for every pair of 4-bit inputs.
+- *Carry-Out Integrity (`RippleCarry4Bit.v`):* We prove that the carry-out lamp is on if and only if $A + B$ is greater than 15, the largest value that fits in 4 bits.
 
 
 = System Model and Redstone Mechanics
 == Redstone Primitives and Boolean Abstraction
-In _Minecraft_, Redstone components transmit discrete signal strengths ranging from $0$ (unpowered) to $15$ (fully powered). For combinational logic modeling, we abstract this range into binary Boolean states: any unpowered wire ($0$) represents logical `false` ($0$), while any powered wire ($>0$) represents logical `true` ($1$). Redstone repeaters are placed along long buses to restore signal strength to $15$ and enforce unidirectional signal flow, preventing unintended back-propagation.
+In _Minecraft_, a Redstone signal has a strength from $0$ (off) to $15$ (full power). To model the logic, we reduce this to two states. A wire with strength $0$ is `false` ($0$). A wire with any higher strength is `true` ($1$). On long buses, Redstone repeaters restore the signal to strength $15$ and let it flow in only one direction, so it cannot travel backward.
 
-Using these binary abstractions, four foundational logic gates are constructed and mapped directly to Boolean operations:
-- *Inverter (`NOT`):* A single Redstone torch attached to an input block outputs `true` if and only if the input block is unpowered ($not A$).
-- *Disjunction (`OR`):* Converging two isolated Redstone dust lines onto a shared output wire yields `true` whenever either input is powered ($A or B$).
-- *Conjunction (`AND`):* Constructed via De Morgan's Law by feeding two input torches into a shared dust line and inverting the result with a third output torch ($not(not A or not B) equiv A and B$).
-- *Exclusive Disjunction (`XOR`):* Constructed by combining two `AND` branches with inverted counterparts into a shared `OR` output ($(A and not B) or (not A and B) equiv A xor B)$.
+With this simplification, we build four gates and map each one to a Boolean operation:
+- *Inverter (`NOT`):* One Redstone torch on a block gives `true` exactly when the block is unpowered ($not A$).
+- *Either-or (`OR`):* Joining two separate dust lines into one output wire gives `true` when either input is on ($A or B$).
+- *Both (`AND`):* Two torches invert the inputs and feed one shared dust line. A third torch then inverts that line. By De Morgan's Law, the result is the same as $A and B$: $not(not A or not B) equiv A and B$.
+- *One but not both (`XOR`):* Two `AND` branches are joined by an `OR`. One branch is $A$ and not $B$, and the other is not $A$ and $B$: $(A and not B) or (not A and B) equiv A xor B$.
 
-To maintain visual clarity across the physical layout, the circuit is color-coded by functional role as summarized below, and the four isolated gate primitives are shown in @fig-primitives.
+We color-code the build by what each part does, as the table below shows. @fig-primitives shows the four gates on their own.
 
 #academic-table(
   columns: (1.2fr, 1fr, 1.8fr),
-  caption: [Color-Coding Convention for the Physical Redstone Build],
+  caption: [Color Coding of the Redstone Build],
   table.header(
     [*Circuit Role*], [*Block Color*], [*Functional Purpose*],
   ),
-  [Input Bus $A$], [Blue Concrete], [Carries 4-bit operand $A$ from input levers],
-  [Input Bus $B$], [Light Blue Concrete], [Carries 4-bit operand $B$ from input levers],
-  [Sum Logic (`XOR`)], [Yellow Concrete], [Computes bitwise parity for sum outputs],
-  [Carry Logic (`AND`)], [Orange Concrete], [Generates local carry signals per bit],
-  [Ripple Carry Bus], [Purple Concrete], [Propagates carry-out ($C_"out"$) to the next stage],
-  [Output Bus], [Green Concrete], [Routes final sum bits and $C_"out"$ to Redstone lamps],
+  [Input Bus $A$], [Blue Wool], [Carries 4-bit operand $A$ from input levers],
+  [Input Bus $B$], [Light Blue Wool], [Carries 4-bit operand $B$ from input levers],
+  [Sum Logic (`XOR`)], [Yellow Wool], [Computes the sum bit for each position],
+  [Carry Logic (`AND`)], [Orange Wool], [Makes the carry signal for each bit],
+  [Ripple Carry Bus], [Purple Wool], [Passes each stage's carry-out ($C_"out"$) to the next stage],
+  [Output Bus], [Green Wool], [Sends the sum bits and the final $C_"out"$ to the Redstone lamps],
 )
 
 #figure(
@@ -76,17 +76,17 @@ To maintain visual clarity across the physical layout, the circuit is color-code
     image("images/and_iso.png", width: 100%),
     image("images/xor_iso.png", width: 100%),
   ),
-  caption: [Isolated Minecraft Redstone primitive gates: `NOT` (top-left), `OR` (top-right), `AND` (bottom-left), and `XOR` (bottom-right).],
+  caption: [The four Redstone gates on their own: `NOT` (top-left), `OR` (top-right), `AND` (bottom-left), and `XOR` (bottom-right).],
 ) <fig-primitives>
 
 == Modular Circuit Architecture
-Rather than wiring a monolithic 4-bit truth table, the physical adder is assembled hierarchically from three modular layers:
+Instead of wiring one large 4-bit truth table, we build the adder from three smaller pieces. Each piece is reused by the next:
 
-1. *Half Adder:* Combines one `XOR` gate and one `AND` gate sharing inputs $A$ and $B$ to produce a single sum bit ($S = A plus B$) and a carry bit ($C = A and B$).
-2. *Full Adder:* Cascades two Half Adders to incorporate an incoming carry bit ($C_"in"$). The first Half Adder computes $A + B$, the second adds $C_"in"$ to that intermediate sum, and a Redstone dust junction (`OR`) merges both carry outputs into $C_"out"$.
-3. *4-Bit Ripple Carry Adder:* Connects four Full Adders in series. The initial carry-in of the least significant bit ($b_0$) is grounded to `false` ($0$), while each stage's $C_"out"$ feeds directly into the $C_"in"$ of the next stage along the purple carry bus, terminating at the leftmost output lamp.
+1. *Half Adder:* One `XOR` gate and one `AND` gate share the inputs $A$ and $B$. The `XOR` gives the sum bit ($S = A xor B$) and the `AND` gives the carry bit ($C = A and B$).
+2. *Full Adder:* Two Half Adders are chained so the adder can also accept a carry-in bit ($C_"in"$). The first Half Adder adds $A + B$. The second adds $C_"in"$ to that result. A Redstone dust junction (`OR`) then combines the two carry bits into $C_"out"$.
+3. *4-Bit Ripple Carry Adder:* Four Full Adders are placed in a row. The carry-in of the lowest bit ($b_0$) is tied to `false` ($0$). Each stage's $C_"out"$ goes straight into the $C_"in"$ of the next stage along the purple carry bus. The last carry-out goes to the leftmost output lamp.
 
-@fig-adders illustrates the isolated Half Adder and Full Adder modules under active carry-generating states, while @fig-4bit-top presents the top-down schematic of the complete 4-bit cascade.
+@fig-adders shows the Half Adder and the Full Adder on their own, using inputs that produce a carry. @fig-4bit-top shows the complete 4-bit adder from above.
 
 #figure(
   grid(
@@ -98,7 +98,7 @@ Rather than wiring a monolithic 4-bit truth table, the physical adder is assembl
     image("images/half_adder_11.png", width: 100%),
     image("images/full_adder_111.png", width: 100%),
   ),
-  caption: [Modular adder stages: standard logic schematics (top) paired with their corresponding top-down Minecraft Redstone builds (bottom) for the Half Adder ($1 + 1 = 10_2$, left) and Full Adder ($1 + 1 + 1 = 11_2$, right).],
+  caption: [The adder stages: standard logic diagrams (top) and the matching Minecraft Redstone builds seen from above (bottom). The Half Adder (left) computes $1 + 1 = 10_2$, and the Full Adder (right) computes $1 + 1 + 1 = 11_2$.],
 ) <fig-adders>
 
 #figure(
@@ -109,25 +109,25 @@ Rather than wiring a monolithic 4-bit truth table, the physical adder is assembl
     image("images/4-bit_ripple_carry_adder.svg", width: 55%),
     image("images/4bit_1011_0110.png", width: 100%),
   ),
-  caption: [Complete 4-bit Ripple Carry Adder architecture: standard block-level schematic (top) paired with the top-down Minecraft Redstone build computing $1011_2 + 0110_2 = 10001_2$ (bottom), highlighting the purple carry-propagation bus across all four Full Adder stages.],
+  caption: [The complete 4-bit Ripple Carry Adder: a standard block diagram (top) and the Minecraft Redstone build seen from above (bottom), computing $1011_2 + 0110_2 = 10001_2$. The purple bus carries the carry signal through all four Full Adder stages.],
 ) <fig-4bit-top>
 
 
 == Empirical Hardware Validation
-Prior to formal verification, the physical Minecraft build was subjected to a targeted six-case hardware stress test to rule out spatial wiring defects such as signal decay, reversed repeaters, or adjacent-lane crosstalk. As detailed below, the build passed every empirical check—including the worst-case full-chain carry ripple ($0001_2 + 1111_2 = 10000_2$) and maximum saturation ($1111_2 + 1111_2 = 11110_2$), both shown in @fig-stress-tests. While these tests establish high empirical confidence in the physical construction, formally guaranteeing correctness across all 256 possible input states requires the mechanized Rocq proofs detailed in the following section.
+Before the formal proofs, we tested the physical build with six cases. We chose them to catch wiring mistakes such as signal decay, reversed repeaters, and crosstalk between neighboring lanes. The build passed all six. This includes the longest possible carry chain ($0001_2 + 1111_2 = 10000_2$) and the largest inputs ($1111_2 + 1111_2 = 11110_2$), both shown in @fig-stress-tests. These tests give us good confidence in the build, but six cases cannot cover all 256 inputs. For that, we need the Rocq proofs in the next section.
 
 #academic-table(
   columns: (1.2fr, 1.1fr, 0.9fr, 1.5fr),
-  caption: [Empirical 6-Case Hardware Stress Test Results],
+  caption: [Results of the Six In-Game Tests],
   table.header(
-    [*Test Case*], [*Inputs ($A + B$)*], [*Output*], [*Target Fault Class*],
+    [*Test Case*], [*Inputs ($A + B$)*], [*Output*], [*Fault It Looks For*],
   ),
-  [Zero Identity], [`0000 + 0000`], [`00000`], [Stuck-at-1 / inverted torches],
-  [Worst-Case Ripple], [`1111 + 0001`], [`10000`], [Full 4-stage carry propagation],
-  [Max Saturation], [`1111 + 1111`], [`11110`], [Simultaneous full-gate load],
-  [Zero-Carry], [`1010 + 0101`], [`01111`], [Inter-lane signal crosstalk],
-  [Commutativity], [`0001 + 1111`], [`10000`], [Input bus symmetry],
-  [Walking Ones], [`0001`..`1000` + `0`], [`00001`..`01000`], [Bit-order lane swaps],
+  [Zero Identity], [`0000 + 0000`], [`00000`], [Outputs stuck on, or inverted torches],
+  [Worst-Case Ripple], [`1111 + 0001`], [`10000`], [Carry traveling through all four stages],
+  [Largest Inputs], [`1111 + 1111`], [`11110`], [Every gate active at once],
+  [No Carry], [`1010 + 0101`], [`01111`], [Signals leaking between lanes],
+  [Swapped Inputs], [`0001 + 1111`], [`10000`], [Input buses behaving differently],
+  [One Bit at a Time], [`0001`..`1000` + `0`], [`00001`..`01000`], [Bit lanes in the wrong order],
 )
 
 #figure(
@@ -137,15 +137,15 @@ Prior to formal verification, the physical Minecraft build was subjected to a ta
     image("images/4bit_0001_1111.png", width: 100%),
     image("images/4bit_1111_1111.png", width: 100%),
   ),
-  caption: [In-game empirical stress tests: worst-case carry propagation $0001_2 + 1111_2 = 10000_2$ (left) and maximum saturation $1111_2 + 1111_2 = 11110_2$ (right).],
+  caption: [In-game stress tests: the longest carry chain $0001_2 + 1111_2 = 10000_2$ (left) and the largest inputs $1111_2 + 1111_2 = 11110_2$ (right).],
 ) <fig-stress-tests>
 
 
 = Property Specification
 == Formalization Strategy in Rocq
-To bridge the gap between physical Redstone circuits and formal arithmetic, we separate the verification into a structural layer (Boolean signals) and an arithmetic layer (natural numbers). Individual Redstone wires are typed as standard Booleans (`bool`), while a 4-bit bus is modeled as a structured `Record` (`bits4`) ordered from the least significant bit (`b0`) to the most significant bit (`b3`).
+To connect Redstone circuits to arithmetic, we split the work into two layers: one for Boolean signals and one for natural numbers. Each Redstone wire is a `bool`. A 4-bit bus is a `Record` called `bits4`, with its fields ordered from the least significant bit (`b0`) to the most significant bit (`b3`).
 
-To state numerical properties over these Boolean circuits, we define two interpretation functions: `b2n`, which maps `true` to $1$ and `false` to $0$, and `bits4_to_nat`, which evaluates a 4-bit bus into its weighted unsigned integer sum:
+To state facts about numbers, we need a way to read a bus as a number. Two functions do this. `b2n` turns `true` into $1$ and `false` into $0$. `bits4_to_nat` turns a 4-bit bus into its value, where each bit counts for its place value:
 $ "val"(x) = b_0 + 2 b_1 + 4 b_2 + 8 b_3 $
 
 #zebraw(
@@ -164,7 +164,7 @@ Record bits4 : Type := mkBits4 {
   b3 : bool
 }.
 
-(* convert a 4-bit redstone bus into its mat hematical integer value *)
+(* convert a 4-bit redstone bus into its mathematical integer value *)
 Definition bits4_to_nat (x : bits4) : nat :=
   b2n (b0 x) + 2 * b2n (b1 x) + 4 * b2n (b2 x) + 8 * b2n (b3 x).
 ```
@@ -173,9 +173,9 @@ Definition bits4_to_nat (x : bits4) : nat :=
 
 == Component Equivalence Invariants 
 
-Before verifying arithmetic behavior, we must establish that our physical Redstone gate constructions in `Primitives.v` strictly obey standard Boolean algebra without undefined states. We define `redstone_torch` directly as negation (`negb`) and `redstone_dust_join` as disjunction (`orb`). Composite gates are built strictly from these two primitives, most notably `redstone_and`, which mirrors the physical Minecraft layout via De Morgan's Law, $not (not a or not b)$.
+Before we prove anything about addition, we check that our Redstone gates in `Primitives.v` behave exactly like standard Boolean logic. We define `redstone_torch` as negation (`negb`) and `redstone_dust_join` as OR (`orb`). Every other gate is built only from these two. The clearest example is `redstone_and`, which follows the in-game layout and De Morgan's Law, $not (not a or not b)$.
 
-We specify three foundational invariants: double inversion cancellation (`double_torch_cancel`), conjunction equivalence (`redstone_and_equiv`), and exclusive disjunction equivalence (`redstone_xor_equiv`).
+We state three facts. Two torches in a row cancel out (`double_torch_cancel`). Our `AND` gate equals the Boolean `AND` (`redstone_and_equiv`). Our `XOR` gate equals the Boolean `XOR` (`redstone_xor_equiv`).
 
 #zebraw( 
     lang: [#strong[Primitives.v]],
@@ -227,11 +227,11 @@ Theorem redstone_xor_equiv : forall a b : bool,
 
 == Arithmetic Correctness 
 
-Arithmetic correctness is specified compositionally across `Adders.v` and `RippleCarry4Bit.v`. Rather than proving the 4-bit circuit directly from raw gates, each architectural layer is assigned its own algebraic invariant:
+We state arithmetic correctness one layer at a time, across `Adders.v` and `RippleCarry4Bit.v`. We do not prove the 4-bit circuit straight from the raw gates. Instead, each layer gets its own equation, and each equation builds on the one below it.
 
-- Half Adder (`half_adder_correct`): For any input bits $a, b$, the resulting pair `(sum, carry)` satisfies $"b2n"("sum") + 2 dot "b2n"("carry") = "b2n"(a) + "b2n"(b)$.
-- Full Adder (`full_adder_correct`): Extending the invariant to an incoming carry bit $c_"in"$, the cascaded Half Adders and carry `OR` junction satisfy $"b2n"("sum") + 2 dot "b2n"(c_"out") = "b2n"(a) + "b2n"(b) + "b2n"(c_"in")$.
-- 4-Bit Ripple Carry Adder (`adder_4bit_correct`): Cascading four Full Adders with the initial carry-in grounded to false yields a 4-bit sum bus and a final carry-out bit weighted at $2^4 = 16$.
+- Half Adder (`half_adder_correct`): For any input bits $a, b$, the output pair `(sum, carry)` satisfies $"b2n"("sum") + 2 dot "b2n"("carry") = "b2n"(a) + "b2n"(b)$.
+- Full Adder (`full_adder_correct`): This is the same equation with an added carry-in bit $c_"in"$. The two chained Half Adders and the carry `OR` junction satisfy $"b2n"("sum") + 2 dot "b2n"(c_"out") = "b2n"(a) + "b2n"(b) + "b2n"(c_"in")$.
+- 4-Bit Ripple Carry Adder (`adder_4bit_correct`): Four Full Adders in a row, with the first carry-in tied to false, produce a 4-bit sum and a final carry-out bit worth $2^4 = 16$.
 #zebraw( 
     lang: [#strong[RippleCarry4Bit.v]], 
     highlight-lines: (12, 13, 14, 15), 
@@ -258,11 +258,11 @@ Theorem adder_4bit_correct : forall a b : bits4,
 
 == Carry-Out Integrity 
 
-In unsigned 4-bit hardware, overflow detection is as critical as the sum itself. To verify that the leftmost output lamp accurately signals overflow without false positives or false negatives, we first specify two upper-bound helper lemmas: 
+In unsigned 4-bit hardware, detecting overflow matters as much as getting the sum right. We want the leftmost lamp to light up exactly when the sum does not fit in 4 bits, with no false alarms and no missed overflows. First, we state two helper facts that cap the size of a value:
 - `b2n_bound` ($forall b, "b2n"(b) <= 1$)
 - `bits4_bound` ($forall x, "bits4_to_nat"(x) <= 15$).
 
-Using these bounds alongside `adder_4bit_correct`, we formalize overflow detection as a strict biconditional ($arrow.l.r.long$) in `carry_out_integrity`: the carry-out flag evaluates to true if and only if the exact mathematical sum of the two 4-bit operands exceeds $15$.
+Using these bounds together with `adder_4bit_correct`, we state overflow detection as an if-and-only-if ($arrow.l.r.long$) in `carry_out_integrity`. The carry-out is true exactly when the sum of the two operands is greater than $15$.
 
 #zebraw( 
     lang: [#strong[RippleCarry4Bit.v]], 
@@ -297,32 +297,32 @@ Theorem carry_out_integrity : forall a b : bits4,
 
 = Results and Discussion
 == Verification Summary and Proof Tactics
-All three verification modules (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`) compiled cleanly under the Rocq Prover without admitted lemmas or axioms. The table below summarizes the complete suite of verified properties, their target modules, and the primary proof tactics employed.
+All three modules (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`) compile in the Rocq Prover with no admitted lemmas and no axioms. The table below lists every property we proved, the module it lives in, and the main tactics used. A tactic is a command that moves a proof forward.
 
 #academic-table(
   columns: (1.5fr, 1fr, 1.3fr, 0.7fr),
-  caption: [Summary of Formally Verified Lemmas and Theorems in Rocq],
+  caption: [Lemmas and Theorems Proved in Rocq],
   table.header(
     [*Theorem / Lemma*], [*Module*], [*Primary Tactics*], [*Status*],
   ),
-  [`double_torch_cancel`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
-  [`redstone_and_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
-  [`redstone_xor_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
-  [`half_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [Proven],
-  [`full_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [Proven],
-  [`adder_4bit_correct`], [`RippleCarry4Bit.v`], [`pose proof`, `lia`], [Proven],
-  [`b2n_bound` / `bits4_bound`], [`RippleCarry4Bit.v`], [`destruct`, `lia`], [Proven],
-  [`carry_out_integrity`], [`RippleCarry4Bit.v`], [`split`, `discriminate`, `lia`], [Proven],
-  [`fig1_test`], [`RippleCarry4Bit.v`], [`reflexivity`], [Proven],
+  [`double_torch_cancel`], [`Primitives.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
+  [`redstone_and_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
+  [`redstone_xor_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
+  [`half_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
+  [`full_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [#text(green)[✔ Proven]],
+  [`adder_4bit_correct`], [`RippleCarry4Bit.v`], [`pose proof`, `lia`], [#text(green)[✔ Proven]],
+  [`b2n_bound` / `bits4_bound`], [`RippleCarry4Bit.v`], [`destruct`, `lia`], [#text(green)[✔ Proven]],
+  [`carry_out_integrity`], [`RippleCarry4Bit.v`], [`split`, `discriminate`, `lia`], [#text(green)[✔ Proven]],
+  [`test`], [`RippleCarry4Bit.v`], [`reflexivity`], [#text(green)[✔ Proven]],
 ) <tab-verification-summary>
 
-A key finding of this formalization is the contrast between exhaustive case analysis and compositional proof automation. For low-arity components (`redstone_and`, `redstone_xor`, `half_adder`, and `full_adder`), the input space is at most $2^3 = 8$ states. Applying `destruct` splits the proof goal into every truth-table row, each of which reduces immediately via `reflexivity`.
+The main lesson of this work is the difference between checking every case and building on smaller proofs. The small components (`redstone_and`, `redstone_xor`, `half_adder`, and `full_adder`) have at most $2^3 = 8$ possible inputs. Here, `destruct` splits the goal into one case for each row of the truth table, and `reflexivity` closes each case by simply computing the answer.
 
-However, applying naive case analysis to the 4-bit adder would force Rocq to expand $2^8 = 256$ subgoals—an approach that degrades rapidly for 8-bit or 16-bit architectures. Instead, `adder_4bit_correct` leverages compositionality: it instantiates `full_adder_correct` four times using `pose proof` to introduce four linear equations into the proof context, then invokes Rocq's Linear Integer Arithmetic decision procedure (`lia`) to resolve the cascaded binary weighting automatically. Similarly, `carry_out_integrity` combines `adder_4bit_correct` with `bits4_bound` ($lt.eq 15$) and uses `discriminate` to discharge the contradictory branch where `cout = false` while $A + B > 15$.
+Doing the same for the 4-bit adder would produce $2^8 = 256$ cases. That is already slow, and it gets much worse for 8-bit or 16-bit adders. So `adder_4bit_correct` takes a different route. It uses `pose proof` to bring four copies of `full_adder_correct` into the proof, one for each stage. Each copy is a linear equation. Then `lia`, Rocq's solver for linear integer arithmetic, combines the four equations and works out the place values on its own. `carry_out_integrity` works in a similar way. It uses `adder_4bit_correct` and `bits4_bound` ($lt.eq 15$), and it uses `discriminate` to rule out the impossible case where `cout = false` but $A + B > 15$.
 
 
 == Concrete Execution vs. Universal Proof
-To anchor the formal model directly to our physical _Minecraft_ build, `RippleCarry4Bit.v` includes a concrete sanity check (`fig1_test`) replicating the exact input state captured in @fig-hero and @fig-4bit-top: $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$).
+To tie the formal model back to our Minecraft build, `RippleCarry4Bit.v` includes a concrete check called `test`. It uses the same input shown in @fig-hero and @fig-4bit-top: $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$).
 
 #zebraw(
   lang: [#strong[RippleCarry4Bit.v]],
@@ -344,26 +344,26 @@ Qed.
 ```
 ]
 
-While `fig1_test` and the six-case in-game stress test confirm that specific configurations behave as expected, they remain point validations. By contrast, `adder_4bit_correct` and `carry_out_integrity` are universally quantified `(forall a b : bits4)`, providing a deductive guarantee that no untested combination among the 256 possible input pairs can produce an erroneous sum or a false overflow flag.
+`test` and the six in-game tests show that specific inputs give the right answer, but they only cover those inputs. By contrast, `adder_4bit_correct` and `carry_out_integrity` are stated for every input (`(forall a b : bits4)`). They prove that none of the 256 input pairs can give a wrong sum or a false overflow flag, including the pairs we never tried.
 
 
 == Limitations and Modeling Assumptions 
 
-Because this formalization models the Redstone circuit as a pure combinational function, several physical Minecraft mechanics are intentionally abstracted away:
+Our model treats the Redstone circuit as a plain function from inputs to outputs. This means it leaves out several things that happen in the real game:
 
-- Temporal Propagation Delay: In-game Redstone torches and repeaters introduce discrete tick delays (1 Redstone tick = 0.1 seconds). Our model verifies steady-state correctness after all signals have settled, rather than transient glitches during carry propagation.
-- Signal Strength Attenuation: Redstone dust loses one unit of signal strength per block traveled, decaying to zero after 15 blocks. Our Boolean abstraction assumes repeaters are placed at valid intervals to maintain signal integrity, which was verified empirically in-game rather than geometrically in Rocq.
-- Chunk Loading and Game State: The model assumes the entire circuit resides within loaded chunks and operates free of external interference from game entities or block updates.
+- Timing delays: Redstone torches and repeaters in the game take time to respond (1 Redstone tick = 0.1 seconds). Our model checks the result once all signals have settled. It does not check for the brief wrong values that can appear while the carry travels down the chain.
+- Signal strength: Redstone dust loses one unit of strength for each block it travels, and drops to zero after 15 blocks. Our Boolean model assumes repeaters are placed often enough to prevent this. We checked this by testing in-game, not by proving it in Rocq.
+- Loaded chunks and outside interference: The model assumes the whole circuit sits inside loaded chunks, which are the parts of the world the game is actively running. It also assumes nothing else, such as mobs or block updates from outside the circuit, disturbs it.
 
 
 = Conclusion
 
-This project demonstrated the end-to-end formal verification of a 4-bit Minecraft Redstone Ripple Carry Adder using the Rocq Prover. By abstracting physical in-game components: Redstone torches, dust junctions, and composite gates, into a modular three-layer formalization, we mechanically proved Component Equivalence (`Primitives.v`), Arithmetic Correctness (`Adders.v` and `RippleCarry4Bit.v`), and Carry-Out Integrity (`RippleCarry4Bit.v`) across all 256 possible 4-bit input states. Combining compositional lemmas with automated integer arithmetic (`lia`) eliminated the need for brute-force state enumeration while maintaining a clear 1:1 correspondence with the physical build.
+This project proved that a 4-bit Minecraft Redstone Ripple Carry Adder is correct, using the Rocq Prover. We described the in-game parts (torches, dust junctions, and the gates built from them) as small functions, and we organized the proofs into three layers. We proved that each gate matches its Boolean definition (`Primitives.v`), that the adder computes the correct sum (`Adders.v` and `RippleCarry4Bit.v`), and that the carry-out lamp turns on exactly when the sum overflows (`RippleCarry4Bit.v`). These results cover all 256 possible inputs. Combining smaller proofs with `lia` meant we never had to check the inputs one by one, and the proofs still match the physical build part for part.
 
-Future work can extend this verified foundation in two directions: expanding the circuit into a full 4-bit Arithmetic Logic Unit (ALU) by formalizing a multiplexer, bitwise logic operations, and two's-complement subtraction, or incorporating a discrete-time state machine model to formally verify worst-case Redstone tick latency and glitch-free propagation across the carry chain.
+Future work can build on this in two directions. The first is to grow the adder into a full 4-bit Arithmetic Logic Unit (ALU). This would add a multiplexer (a part that picks between signals), bitwise logic operations, and subtraction using two's complement. The second is to model time as discrete steps. This would let us prove how long the carry takes to settle in the worst case, and that the outputs show no glitches along the carry chain.
 
 #heading(numbering: none)[Acknowledgments]
-The author acknowledges the _Minecraft_ Redstone community and specifically MumboJumbo, whose minimalist resource pack aesthetic was used to capture clear, high-contrast circuit figures throughout this paper.
+The author thanks the _Minecraft_ Redstone community, and MumboJumbo in particular, whose minimalist resource pack made it possible to capture clear, high-contrast figures of the circuit.
 
 #bibliography("references.yml", title: "9   References", full: true, style: "ieee")
 
