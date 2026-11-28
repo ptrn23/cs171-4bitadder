@@ -30,6 +30,27 @@
 
 // template
 
+#let abstract-block(
+  abstract: none,
+  keywords: (),
+  font-size: 9.5pt,
+  margin-x: 3.5em,
+) = {
+  set text(size: font-size)
+  set par(justify: true, leading: 0.6em)
+
+  pad(x: margin-x, y: 1em)[
+    #if abstract != none [
+      *Abstract*---#abstract
+    ]
+
+    #if keywords.len() > 0 [
+      #v(0.5em)
+      *Index Terms*---#keywords.join(", ").
+    ]
+  ]
+}
+
 #let item(name, info, body) = {
   rect(
     stroke: (left: 2pt + ITEM_COLOR), 

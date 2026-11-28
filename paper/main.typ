@@ -1,18 +1,30 @@
 #import "template.typ": *
 #show: template
 
-// ABSTRACT
+#abstract-block(
+  abstract: [
+    Digital arithmetic circuits are foundational to modern computing, where even a single logical defect can cause catastrophic system failures. While _Minecraft_'s Redstone system provides a discrete, Turing-complete analogue for prototyping combinational logic, validating physical circuits through manual in-game testing scales poorly and cannot guarantee correctness across all possible input states. This paper presents the physical construction and formal verification of a 4-bit _Minecraft_ Redstone Ripple Carry Adder using the Rocq Prover (formerly Coq). We abstract physical Redstone components—torches, dust junctions, and composite gates—into a modular three-layer verification pipeline (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`). Combining exhaustive case analysis for low-arity components with compositional lemmas and Linear Integer Arithmetic (`lia`) for the 4-bit cascade, we mechanically prove Component Equivalence, Arithmetic Correctness, and Carry-Out Integrity across all 256 possible input combinations without brute-force state enumeration.
+    ],
+  keywords: (
+    "Formal Verification",
+    "Rocq Prover",
+    "Minecraft Redstone",
+    "Ripple Carry Adder",
+    "Combinational Logic",
+    ),
+)
 
 = Introduction
 == Background and Motivation
-Digital arithmetic circuits form the foundational building blocks of modern processors, where even a single logical flaw in an adder or Arithmetic Logic Unit (ALU) can propagate into catastrophic system failures. Because exhaustive physical testing becomes infeasible as bit-widths grow, formal verification using interactive theorem provers to mathematically prove circuit invariants has become a standard methodology in hardware design.
 
-While industrial verification typically targets hardware description languages such as Verilog or VHDL, the underlying combinational logic is substrate-independent. _Minecraft_'s Redstone system provides a discrete, Turing-complete environment in which physical in-game components map directly to Boolean logic gates: Redstone torches act as signal inverters (`NOT`), converging dust lines act as disjunctions (`OR`), and their combinations yield `AND` and `XOR` gates. Consequently, a Redstone circuit serves as an accessible, visual analogue for prototyping and reasoning about real-world digital hardware.
+Digital arithmetic circuits form the foundational building blocks of modern processors, where even a single logical flaw in an adder or Arithmetic Logic Unit (ALU) can propagate into catastrophic system failures. Because exhaustive physical testing becomes infeasible as bit-widths grow, formal verification using interactive theorem provers to mathematically prove circuit invariants has become a standard methodology in hardware design.
 
 #figure(
   image("images/4bit_iso_1011_0110.png", width: 100%),
   caption: [Isometric view of the 4-bit Minecraft Redstone Ripple Carry Adder computing $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$), with the leftmost output lamp indicating an active carry-out flag.],
 ) <fig-hero>
+
+While industrial verification typically targets hardware description languages such as Verilog or VHDL, the underlying combinational logic is substrate-independent. _Minecraft_'s Redstone system provides a discrete, Turing-complete environment in which physical in-game components map directly to Boolean logic gates: Redstone torches act as signal inverters (`NOT`), converging dust lines act as disjunctions (`OR`), and their combinations yield `AND` and `XOR` gates. Consequently, a Redstone circuit serves as an accessible, visual analogue for prototyping and reasoning about real-world digital hardware.
 
 
 == Problem Statement and Objectives
