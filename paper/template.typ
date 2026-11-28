@@ -278,7 +278,7 @@
     ]
   ]
   
-  show: columns.with(2, gutter: 15pt)
+  show: columns.with(1, gutter: 15pt)
 
   doc
 }

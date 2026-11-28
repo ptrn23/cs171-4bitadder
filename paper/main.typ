@@ -5,6 +5,14 @@
 
 = Introduction
 == Background and Motivation
+Digital arithmetic circuits form the foundational building blocks of modern processors, where even a single logical flaw in an adder or Arithmetic Logic Unit (ALU) can propagate into catastrophic system failures. Because exhaustive physical testing becomes infeasible as bit-widths grow, formal verification—using interactive theorem provers to mathematically prove circuit invariants—has become a standard methodology in hardware design.
+
+While industrial verification typically targets hardware description languages such as Verilog or VHDL, the underlying combinational logic is substrate-independent. _Minecraft_'s Redstone system provides a discrete, Turing-complete environment in which physical in-game components map directly to Boolean logic gates: Redstone torches act as signal inverters (`NOT`), converging dust lines act as disjunctions (`OR`), and their combinations yield `AND` and `XOR` gates. Consequently, a Redstone circuit serves as an accessible, visual analogue for prototyping and reasoning about real-world digital hardware.
+
+#figure(
+  image("images/4bit_iso_1011_0110.png", width: 100%),
+  caption: [Isometric view of the 4-bit Minecraft Redstone Ripple Carry Adder computing $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$), with the leftmost output lamp indicating an active carry-out flag.],
+) <fig-hero>
 
 
 == Problem Statement and Objectives
