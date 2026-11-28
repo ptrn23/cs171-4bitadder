@@ -92,15 +92,24 @@ Rather than wiring a monolithic 4-bit truth table, the physical adder is assembl
   grid(
     columns: (1fr, 1fr),
     gutter: 8pt,
+    align: horizon,
+    image("images/Half_Adder.svg", width: 45%),
+    image("images/Full-adder_logic_diagram.svg", width: 95%),
     image("images/half_adder_11.png", width: 100%),
     image("images/full_adder_111.png", width: 100%),
   ),
-  caption: [Top-down views of the modular adder stages: Half Adder computing $1 + 1 = 10_2$ (left) and Full Adder computing $1 + 1 + 1 = 11_2$ (right).],
+  caption: [Modular adder stages: standard logic schematics (top) paired with their corresponding top-down Minecraft Redstone builds (bottom) for the Half Adder ($1 + 1 = 10_2$, left) and Full Adder ($1 + 1 + 1 = 11_2$, right).],
 ) <fig-adders>
 
 #figure(
-  image("images/4bit_1011_0110.png", width: 100%),
-  caption: [Top-down schematic view of the 4-bit Ripple Carry Adder computing $1011_2 + 0110_2 = 10001_2$, highlighting the purple carry-propagation bus across all four Full Adder stages.],
+  grid(
+    rows: 2,
+    gutter: 8pt,
+    align: center,
+    image("images/4-bit_ripple_carry_adder.svg", width: 55%),
+    image("images/4bit_1011_0110.png", width: 100%),
+  ),
+  caption: [Complete 4-bit Ripple Carry Adder architecture: standard block-level schematic (top) paired with the top-down Minecraft Redstone build computing $1011_2 + 0110_2 = 10001_2$ (bottom), highlighting the purple carry-propagation bus across all four Full Adder stages.],
 ) <fig-4bit-top>
 
 
@@ -353,4 +362,9 @@ This project demonstrated the end-to-end formal verification of a 4-bit Minecraf
 
 Future work can extend this verified foundation in two directions: expanding the circuit into a full 4-bit Arithmetic Logic Unit (ALU) by formalizing a multiplexer, bitwise logic operations, and two's-complement subtraction, or incorporating a discrete-time state machine model to formally verify worst-case Redstone tick latency and glitch-free propagation across the carry chain.
 
+#heading(numbering: none)[Acknowledgments]
+The author acknowledges the _Minecraft_ Redstone community and specifically MumboJumbo, whose minimalist resource pack aesthetic was used to capture clear, high-contrast circuit figures throughout this paper.
+
 #bibliography("references.yml", title: "9   References", full: true, style: "ieee")
+
+https://en.wikipedia.org/wiki/Adder_(electronics)
