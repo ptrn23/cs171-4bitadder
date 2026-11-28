@@ -122,16 +122,157 @@ Prior to formal verification, the physical Minecraft build was subjected to a ta
 
 = Property Specification
 == Formalization Strategy in Rocq
+To bridge the gap between physical Redstone circuits and formal arithmetic, we separate the verification into a structural layer (Boolean signals) and an arithmetic layer (natural numbers). Individual Redstone wires are typed as standard Booleans (`bool`), while a 4-bit bus is modeled as a structured `Record` (`bits4`) ordered from the least significant bit (`b0`) to the most significant bit (`b3`).
+
+To state numerical properties over these Boolean circuits, we define two interpretation functions: `b2n`, which maps `true` to $1$ and `false` to $0$, and `bits4_to_nat`, which evaluates a 4-bit bus into its weighted unsigned integer sum:
+$ "val"(x) = b_0 + 2 b_1 + 4 b_2 + 8 b_3 $
+
+#zebraw(
+  lang: [#strong[RippleCarry4Bit.v]],
+  highlight-lines: (11, 12),
+  highlight-color: FILL_COLOR,
+  numbering-offset: 3,
+)[
+```v
+(* 4-bit bus representation *)
+(* b0 is the least significant bit (2^0), b3 is the most significant bit (2^3) *)
+Record bits4 : Type := mkBits4 {
+  b0 : bool;
+  b1 : bool;
+  b2 : bool;
+  b3 : bool
+}.
+
+(* convert a 4-bit redstone bus into its mat hematical integer value *)
+Definition bits4_to_nat (x : bits4) : nat :=
+  b2n (b0 x) + 2 * b2n (b1 x) + 4 * b2n (b2 x) + 8 * b2n (b3 x).
+```
+]
 
 
-== Component Equivalence Invariants
+== Component Equivalence Invariants 
 
+Before verifying arithmetic behavior, we must establish that our physical Redstone gate constructions in `Primitives.v` strictly obey standard Boolean algebra without undefined states. We define `redstone_torch` directly as negation (`negb`) and `redstone_dust_join` as disjunction (`orb`). Composite gates are built strictly from these two primitives, most notably `redstone_and`, which mirrors the physical Minecraft layout via De Morgan's Law, $not (not a or not b)$.
 
-== Arithmetic Correctness
+We specify three foundational invariants: double inversion cancellation (`double_torch_cancel`), conjunction equivalence (`redstone_and_equiv`), and exclusive disjunction equivalence (`redstone_xor_equiv`).
 
+#zebraw( 
+    lang: [#strong[Primitives.v]],
+    highlight-color: FILL_COLOR, 
+    numbering-offset: 10, 
+)[
+```v
+(* classic minecraft AND gate: NOT( (NOT a) OR (NOT b) ) *)
+Definition redstone_and (a b : bool) : bool :=
+  redstone_torch (redstone_dust_join (redstone_torch a) (redstone_torch b)).
+```
+]
 
-== Carry-Out Integrity
+#zebraw( 
+    lang: false,
+    highlight-color: FILL_COLOR, 
+    numbering-offset: 20, 
+)[
+```v
+(* two torches in series cancel out *)
+Lemma double_torch_cancel : forall a : bool,
+  redstone_torch (redstone_torch a) = a.
+```
+]
 
+#zebraw( 
+    lang: false,
+    highlight-color: FILL_COLOR, 
+    numbering-offset: 28, 
+)[
+```v
+(* prove the physical AND gate matches standard boolean AND *)
+Theorem redstone_and_equiv : forall a b : bool,
+  redstone_and a b = andb a b.
+```
+]
+
+#zebraw( 
+    lang: false,
+    highlight-color: FILL_COLOR, 
+    numbering-offset: 40, 
+)[
+```v
+(* prove the physical XOR gate matches standard boolean XOR *)
+Theorem redstone_xor_equiv : forall a b : bool,
+  redstone_xor a b = xorb a b.
+```
+]
+
+== Arithmetic Correctness 
+
+Arithmetic correctness is specified compositionally across `Adders.v` and `RippleCarry4Bit.v`. Rather than proving the 4-bit circuit directly from raw gates, each architectural layer is assigned its own algebraic invariant:
+
+- Half Adder (`half_adder_correct`): For any input bits $a, b$, the resulting pair `(sum, carry)` satisfies $"b2n"("sum") + 2 dot "b2n"("carry") = "b2n"(a) + "b2n"(b)$.
+- Full Adder (`full_adder_correct`): Extending the invariant to an incoming carry bit $c_"in"$, the cascaded Half Adders and carry `OR` junction satisfy $"b2n"("sum") + 2 dot "b2n"(c_"out") = "b2n"(a) + "b2n"(b) + "b2n"(c_"in")$.
+- 4-Bit Ripple Carry Adder (`adder_4bit_correct`): Cascading four Full Adders with the initial carry-in grounded to false yields a 4-bit sum bus and a final carry-out bit weighted at $2^4 = 16$.
+#zebraw( 
+    lang: [#strong[RippleCarry4Bit.v]], 
+    highlight-lines: (12, 13, 14, 15), 
+    highlight-color: FILL_COLOR, 
+    numbering-offset: 16, 
+    )[
+```v
+(* 4-bit ripple carry adder *)
+(* cascades four full adders, first carry-in is grounded to false (0) *)
+Definition ripple_carry_adder_4bit (a b : bits4) : bits4 * bool :=
+  let '(s0, c1)   := full_adder (b0 a) (b0 b) false in
+  let '(s1, c2)   := full_adder (b1 a) (b1 b) c1 in
+  let '(s2, c3)   := full_adder (b2 a) (b2 b) c2 in
+  let '(s3, cout) := full_adder (b3 a) (b3 b) c3 in
+  (mkBits4 s0 s1 s2 s3, cout).
+
+(* arithmetic correctness *)
+(* for any 4-bit inputs A and B, Sum + 16*Cout = A + B *)
+Theorem adder_4bit_correct : forall a b : bits4,
+  let '(sum, cout) := ripple_carry_adder_4bit a b in
+  bits4_to_nat sum + 16 * b2n cout = bits4_to_nat a + bits4_to_nat b.
+```
+]
+
+== Carry-Out Integrity 
+
+In unsigned 4-bit hardware, overflow detection is as critical as the sum itself. To verify that the leftmost output lamp accurately signals overflow without false positives or false negatives, we first specify two upper-bound helper lemmas: 
+- `b2n_bound` ($forall b, "b2n"(b) <= 1$)
+- `bits4_bound` ($forall x, "bits4_to_nat"(x) <= 15$).
+
+Using these bounds alongside `adder_4bit_correct`, we formalize overflow detection as a strict biconditional ($arrow.l.r.long$) in `carry_out_integrity`: the carry-out flag evaluates to true if and only if the exact mathematical sum of the two 4-bit operands exceeds $15$.
+
+#zebraw( 
+    lang: [#strong[RippleCarry4Bit.v]], 
+    highlight-lines: (20, 21, 22), 
+    highlight-color: FILL_COLOR, 
+    numbering-offset: 45, )[
+```v
+(* carry-out integrity *)
+(* helper lemmas bounding any 4-bit value to at most 15 *)
+Lemma b2n_bound : forall b : bool, b2n b <= 1.
+Proof.
+  intros b. destruct b; simpl; lia.
+Qed.
+
+Lemma bits4_bound : forall x : bits4, bits4_to_nat x <= 15.
+Proof.
+  intros [x0 x1 x2 x3].
+  unfold bits4_to_nat; simpl.
+  pose proof (b2n_bound x0).
+  pose proof (b2n_bound x1).
+  pose proof (b2n_bound x2).
+  pose proof (b2n_bound x3).
+  lia.
+Qed.
+
+(* carry-out is true if and only if the mathematical sum exceeds 15 *)
+Theorem carry_out_integrity : forall a b : bits4,
+  let '(_, cout) := ripple_carry_adder_4bit a b in
+  cout = true <-> bits4_to_nat a + bits4_to_nat b > 15.
+```
+]
 
 = Results and Discussion
 == Verification Summary and Proof Tactics

@@ -1,6 +1,7 @@
 // imports
 // #import "@preview/rubber-article:0.3.1": *
-#import "@preview/zebraw:0.4.3": *
+#import "@preview/zebraw:0.6.3": *
+#set raw(syntaxes: "rocq.sublime-syntax")
 
 // #import "@preview/cetz:0.3.2": canvas, draw
 // #import "@preview/cetz-plot:0.1.1": plot

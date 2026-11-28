@@ -1,0 +1,123 @@
+%YAML 1.2
+---
+# Rocq (formerly Coq) syntax definition for Typst's `raw` highlighter.
+# Typst uses Sublime Text syntax files (via `syntect`) to highlight
+# `raw` blocks, so this file plugs in directly — see rocq-example.typ
+# for how to load it with #set raw(syntaxes: ...).
+name: Rocq
+file_extensions: [v, rocq]
+scope: source.rocq
+
+contexts:
+  main:
+    - include: comments
+    - include: strings
+    - include: function-definitions
+    - include: local-let
+    - include: binders
+    - include: keywords
+    - include: tactics
+    - include: types
+    - include: numbers
+    - include: operators
+    - include: parameter-parens
+    - include: constructors
+
+  # `Definition foo`, `Fixpoint bar`, `Theorem baz`, `Instance qux`, ...
+  # — the name being defined gets its own scope so it can be colored
+  # distinctly from both keywords and ordinary identifiers.
+  function-definitions:
+    - match: '\b(Theorem|Lemma|Fact|Remark|Corollary|Proposition|Property|Definition|Example|Fixpoint|CoFixpoint|Function|Instance|Class|Record|Structure|Let)\b(\s+)([A-Za-z_][A-Za-z0-9_'']*)'
+      captures:
+        1: keyword.control.rocq
+        3: entity.name.function.rocq
+
+  # local `let x := ... in ...`
+  local-let:
+    - match: '\b(let)\b(\s+)([A-Za-z_][A-Za-z0-9_'']*)'
+      captures:
+        1: keyword.control.rocq
+        3: variable.parameter.rocq
+
+  # `fun x y => ...`, `forall x y, ...`, `exists x, ...`
+  binders:
+    - match: '\b(fun|forall|exists2?|fix|cofix)\b'
+      scope: keyword.control.rocq
+      push: binder-vars
+
+  binder-vars:
+    - match: '=>|,|:(?!=)'
+      pop: true
+    - match: '\('
+      push: parameter-parens-inner
+    - match: '\b[A-Za-z_][A-Za-z0-9_'']*\b'
+      scope: variable.parameter.rocq
+
+  # `(x y : nat)`, `(l : list nat)` — names before `:` are parameters,
+  # the rest is types/expressions handled by the normal includes.
+  parameter-parens:
+    - match: '\('
+      push: parameter-parens-inner
+
+  parameter-parens-inner:
+    - meta_scope: meta.parens.rocq
+    - match: '\)'
+      pop: true
+    - match: '\('
+      push: parameter-parens-inner
+    - match: '\b[A-Za-z_][A-Za-z0-9_'']*\b(?=[^():]*:)'
+      scope: variable.parameter.rocq
+    - include: types
+    - include: constructors
+    - include: numbers
+    - include: operators
+
+  # Built-in / standard-library base types.
+  types:
+    - match: '\b(nat|bool|list|option|unit|Prop|Type|Set|SProp|string|ascii|Z|N|positive|Q|R)\b'
+      scope: support.type.rocq
+
+  # Capitalized identifiers not already claimed above: constructors
+  # (Some, None, Cons, S, O, True, False, ...) and module/type names.
+  constructors:
+    - match: '\b[A-Z][A-Za-z0-9_'']*\b'
+      scope: entity.name.tag.rocq
+
+  comments:
+    - match: '\(\*'
+      scope: punctuation.definition.comment.begin.rocq
+      push: comment-body
+
+  comment-body:
+    - meta_scope: comment.block.rocq
+    - match: '\(\*'
+      scope: punctuation.definition.comment.begin.rocq
+      push: comment-body   # nested comments
+    - match: '\*\)'
+      scope: punctuation.definition.comment.end.rocq
+      pop: true
+
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.rocq
+      push:
+        - meta_scope: string.quoted.double.rocq
+        - match: '"'
+          scope: punctuation.definition.string.end.rocq
+          pop: true
+
+  keywords:
+    - match: '\b(Theorem|Lemma|Fact|Remark|Corollary|Proposition|Property|Definition|Example|Fixpoint|CoFixpoint|Function|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Module|Include|Import|Export|Require|From|Section|Context|Variable|Variables|Hypothesis|Hypotheses|Axiom|Axioms|Conjecture|Parameter|Parameters|Notation|Infix|Ltac|Ltac2|Arguments|Implicit|Set|Unset|Type|Prop|SProp|Check|Print|Compute|Eval|Search|SearchPattern|About|Locate|Proof|Qed|Defined|Admitted|Abort|Save|End|Local|Global|Polymorphic|Monomorphic|Universe|Scheme|Combined|Derive|Obligation|Obligations|Next|with|as|in|let|fun|forall|exists2?|match|return|if|then|else|fix|cofix|where|using|by)\b'
+      scope: keyword.control.rocq
+
+  tactics:
+    - match: '\b(intros?|intuition|revert|generalize|clear|rename|apply|eapply|exact|eexact|assumption|eassumption|simpl|cbn|unfold|fold|compute|red|hnf|lazy|vm_compute|rewrite|erewrite|replace|subst|change|induction|destruct|case|elim|inversion|injection|discriminate|left|right|split|esplit|eexists|constructor|econstructor|reflexivity|symmetry|transitivity|f_equal|congruence|assert|pose|remember|specialize|auto|eauto|trivial|tauto|firstorder|lia|lra|nia|ring|field|omega|decide|contradiction|exfalso|now|try|repeat|do|progress|first|solve|fail|idtac|abstract|all|only|cycle|swap|shelve|unshelve)\b'
+      scope: keyword.other.rocq
+
+  numbers:
+    - match: '\b[0-9]+\b'
+      scope: constant.numeric.rocq
+
+  operators:
+    - match: '->|<->|=>|<=|>=|<>|/\\|\\/|~'
+      scope: keyword.operator.rocq
