@@ -39,6 +39,34 @@ Using these binary abstractions, four foundational logic gates are constructed a
 - *Conjunction (`AND`):* Constructed via De Morgan's Law by feeding two input torches into a shared dust line and inverting the result with a third output torch ($not(not A or not B) equiv A and B$).
 - *Exclusive Disjunction (`XOR`):* Constructed by combining two `AND` branches with inverted counterparts into a shared `OR` output ($(A and not B) or (not A and B) equiv A xor B)$.
 
+To maintain visual clarity across the physical layout, the circuit is color-coded by functional role as summarized below, and the four isolated gate primitives are shown in @fig-primitives.
+
+#academic-table(
+  columns: (1.2fr, 1fr, 1.8fr),
+  caption: [Color-Coding Convention for the Physical Redstone Build],
+  table.header(
+    [*Circuit Role*], [*Block Color*], [*Functional Purpose*],
+  ),
+  [Input Bus $A$], [Blue Concrete], [Carries 4-bit operand $A$ from input levers],
+  [Input Bus $B$], [Light Blue Concrete], [Carries 4-bit operand $B$ from input levers],
+  [Sum Logic (`XOR`)], [Yellow Concrete], [Computes bitwise parity for sum outputs],
+  [Carry Logic (`AND`)], [Orange Concrete], [Generates local carry signals per bit],
+  [Ripple Carry Bus], [Purple Concrete], [Propagates carry-out ($C_"out"$) to the next stage],
+  [Output Bus], [Green Concrete], [Routes final sum bits and $C_"out"$ to Redstone lamps],
+)
+
+#figure(
+  grid(
+    columns: (1fr, 1fr),
+    gutter: 6pt,
+    image("images/not_iso.png", width: 100%),
+    image("images/or_iso.png", width: 100%),
+    image("images/and_iso.png", width: 100%),
+    image("images/xor_iso.png", width: 100%),
+  ),
+  caption: [Isolated Minecraft Redstone primitive gates: `NOT` (top-left), `OR` (top-right), `AND` (bottom-left), and `XOR` (bottom-right).],
+) <fig-primitives>
+
 == Modular Circuit Architecture
 
 
