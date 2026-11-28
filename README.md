@@ -28,7 +28,7 @@ make
 
 ## Minecraft World Save
 
-* **File:** [`world/4bit_adder_world.zip`](https://www.google.com/search?q=world/4bit_adder_world.zip)
+* **File:** [`world/4bit_adder_world.zip`](world/4bit_adder_world.zip)
 * **Version:** Minecraft Java Edition **26.3**
 * **Usage:** Extract the zip archive into your `.minecraft/saves/` directory and open it in Creative mode.
 
