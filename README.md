@@ -1,4 +1,4 @@
-# Formal Verification of a 4-Bit Minecraft Redstone Ripple Carry Adder
+# Formal Verification of a 4-Bit Minecraft Redstone Adder
 
 **Author:** Paul Timothy R. Necasio  
 **Student Number:** `2023-15087`  
