@@ -276,12 +276,63 @@ Theorem carry_out_integrity : forall a b : bits4,
 
 = Results and Discussion
 == Verification Summary and Proof Tactics
+All three verification modules (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`) compiled cleanly under the Rocq Prover without admitted lemmas or axioms. The table below summarizes the complete suite of verified properties, their target modules, and the primary proof tactics employed.
+
+#academic-table(
+  columns: (1.5fr, 1fr, 1.3fr, 0.7fr),
+  caption: [Summary of Formally Verified Lemmas and Theorems in Rocq],
+  table.header(
+    [*Theorem / Lemma*], [*Module*], [*Primary Tactics*], [*Status*],
+  ),
+  [`double_torch_cancel`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
+  [`redstone_and_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
+  [`redstone_xor_equiv`], [`Primitives.v`], [`destruct`, `reflexivity`], [Proven],
+  [`half_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [Proven],
+  [`full_adder_correct`], [`Adders.v`], [`destruct`, `reflexivity`], [Proven],
+  [`adder_4bit_correct`], [`RippleCarry4Bit.v`], [`pose proof`, `lia`], [Proven],
+  [`b2n_bound` / `bits4_bound`], [`RippleCarry4Bit.v`], [`destruct`, `lia`], [Proven],
+  [`carry_out_integrity`], [`RippleCarry4Bit.v`], [`split`, `discriminate`, `lia`], [Proven],
+  [`fig1_test`], [`RippleCarry4Bit.v`], [`reflexivity`], [Proven],
+) <tab-verification-summary>
+
+A key finding of this formalization is the contrast between exhaustive case analysis and compositional proof automation. For low-arity components (`redstone_and`, `redstone_xor`, `half_adder`, and `full_adder`), the input space is at most $2^3 = 8$ states. Applying `destruct` splits the proof goal into every truth-table row, each of which reduces immediately via `reflexivity`.
+
+However, applying naive case analysis to the 4-bit adder would force Rocq to expand $2^8 = 256$ subgoals—an approach that degrades rapidly for 8-bit or 16-bit architectures. Instead, `adder_4bit_correct` leverages compositionality: it instantiates `full_adder_correct` four times using `pose proof` to introduce four linear equations into the proof context, then invokes Rocq's Linear Integer Arithmetic decision procedure (`lia`) to resolve the cascaded binary weighting automatically. Similarly, `carry_out_integrity` combines `adder_4bit_correct` with `bits4_bound` ($lt.eq 15$) and uses `discriminate` to discharge the contradictory branch where `cout = false` while $A + B > 15$.
 
 
 == Concrete Execution vs. Universal Proof
+To anchor the formal model directly to our physical _Minecraft_ build, `RippleCarry4Bit.v` includes a concrete sanity check (`fig1_test`) replicating the exact input state captured in @fig-hero and @fig-4bit-top: $1011_2 + 0110_2 = 10001_2$ ($11 + 6 = 17$).
+
+#zebraw(
+  lang: [#strong[RippleCarry4Bit.v]],
+  highlight-lines: (4, 5, 6, 7),
+  highlight-color: FILL_COLOR,
+  numbering-offset: 81,
+)[
+```v
+(* EXAMPLE *)
+(* note: mkBits4 takes (b0, b1, b2, b3) from LSB to MSB *)
+Example test :
+  ripple_carry_adder_4bit
+    (mkBits4 true true false true)   (* 1011 = 11 *)
+    (mkBits4 false true true false)  (* 0110 = 6  *)
+  = (mkBits4 true false false false, true). (* 0001 with Cout = 1 -> 10001 = 17 *)
+Proof.
+  reflexivity.
+Qed.
+```
+]
+
+While `fig1_test` and the six-case in-game stress test confirm that specific configurations behave as expected, they remain point validations. By contrast, `adder_4bit_correct` and `carry_out_integrity` are universally quantified `(forall a b : bits4)`, providing a deductive guarantee that no untested combination among the 256 possible input pairs can produce an erroneous sum or a false overflow flag.
 
 
-== Limitations and Modeling Assumptions
+== Limitations and Modeling Assumptions 
+
+Because this formalization models the Redstone circuit as a pure combinational function, several physical Minecraft mechanics are intentionally abstracted away:
+
+- Temporal Propagation Delay: In-game Redstone torches and repeaters introduce discrete tick delays (1 Redstone tick = 0.1 seconds). Our model verifies steady-state correctness after all signals have settled, rather than transient glitches during carry propagation.
+- Signal Strength Attenuation: Redstone dust loses one unit of signal strength per block traveled, decaying to zero after 15 blocks. Our Boolean abstraction assumes repeaters are placed at valid intervals to maintain signal integrity, which was verified empirically in-game rather than geometrically in Rocq.
+- Chunk Loading and Game State: The model assumes the entire circuit resides within loaded chunks and operates free of external interference from game entities or block updates.
 
 
 = Conclusion
