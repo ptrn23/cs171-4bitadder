@@ -26,7 +26,7 @@ Adders sit at the heart of every processor. A mistake in an adder, or in the lar
 
 Industry usually describes hardware in languages such as Verilog or VHDL. But the logic inside an adder does not depend on what it is built from. _Minecraft_ Redstone works with two states, on and off, and its parts map directly onto Boolean logic gates. A Redstone torch inverts a signal (`NOT`). Two dust lines that meet give `OR`. Combining these gives `AND` and `XOR`. This makes a Redstone circuit an easy, visual way to practice reasoning about real digital hardware.
 
-We chose _Minecraft_ on purpose. It is one of the best-selling video games ever made @minecraft-425-million-sift-dimension, and almost anyone can open it and build a working circuit with no special hardware or software. That raises a question. If anyone can build circuits this way, can anyone also check them as carefully as industry does? We show that they can. Proving a circuit made of game blocks correct treats a game build as a serious design. It also shows that formal verification is not limited to industrial tools and hardware description languages. It can be used on unconventional circuits too.
+We chose _Minecraft_ on purpose. It is popular, as one of the best-selling video games ever made @minecraft-425-million-sift-dimension, and almost anyone can open it and build a working circuit with no special hardware or software. That raises a question: if anyone can build circuits this way, can anyone also check them as carefully as industry does? We show that they can. Proving a circuit made of game blocks correct treats a game build as a serious design. It also shows that formal verification is not limited to industrial tools and hardware description languages, it can be used on unconventional circuits too.
 
 
 == Problem Statement and Objectives
@@ -237,6 +237,8 @@ Theorem redstone_and_equiv : forall a b : bool,
 ```
 ]
 
+#linebreak()
+
 #zebraw( 
     lang: false,
     highlight-color: FILL_COLOR, 
@@ -343,7 +345,7 @@ All three modules (`Primitives.v`, `Adders.v`, and `RippleCarry4Bit.v`) compile 
 
 The main lesson of this work is the difference between checking every case and building on smaller proofs. The small components (`redstone_and`, `redstone_xor`, `half_adder`, and `full_adder`) have at most $2^3 = 8$ possible inputs. Here, `destruct` splits the goal into one case for each row of the truth table, and `reflexivity` closes each case by simply computing the answer.
 
-Doing the same for the 4-bit adder would produce $2^8 = 256$ cases. That is already slow, and it gets much worse for 8-bit or 16-bit adders. So `adder_4bit_correct` takes a different route. It uses `pose proof` to bring four copies of `full_adder_correct` into the proof, one for each stage. Each copy is a linear equation. Then `lia`, Rocq's solver for linear integer arithmetic, combines the four equations and works out the place values on its own. `carry_out_integrity` works in a similar way. It uses `adder_4bit_correct` and `bits4_bound` ($lt.eq 15$), and it uses `discriminate` to rule out the impossible case where `cout = false` but $A + B > 15$.
+Doing the same for the 4-bit adder would produce $2^8 = 256$ cases. That is already slow, and it gets much worse for 8-bit or 16-bit adders, so `adder_4bit_correct` takes a different route. It uses `pose proof` to bring four copies of `full_adder_correct` into the proof, one for each stage. Each copy is a linear equation, then `lia`, Rocq's solver for linear integer arithmetic, combines the four equations and works out the place values on its own. `carry_out_integrity` works in a similar way. It uses `adder_4bit_correct` and `bits4_bound` ($lt.eq 15$), and it uses `discriminate` to rule out the impossible case where `cout = false` but $A + B > 15$.
 
 
 == Concrete Execution vs. Universal Proof
