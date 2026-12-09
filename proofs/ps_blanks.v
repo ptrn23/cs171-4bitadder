@@ -754,16 +754,16 @@ Definition peanoax1 (X : Type) (o : X) (f : X -> X) : Prop :=
   forall (x : X), (f x = o) -> False.
 
 Definition peanoax2 (X : Type) (f : X -> X) : Prop :=
-(*write your answer here*)
+  forall (x y : X), (f x = f y) -> (x = y).
 
 Definition peanoax3 (X : Type) (p : X -> X -> X) (z : X) (f : X -> X) : Prop :=
-(*write your answer here*)
+  forall (x : X), p x z = x.
 
 Definition peanoax4 (X : Type) (p : X -> X -> X) (f : X -> X) : Prop :=
-(*write your answer here*)
+  forall (x y : X), p x (f y) = f (p x y).
 
 Definition peanoax5 (X : Type) (m : X -> X -> X) (z : X) : Prop := 
-(*write your answer here*)
+  forall (x : X), m x z = z.
 
 Definition peanoax6 (X : Type) (m : X -> X -> X) (p : X -> X -> X) (z : X) (f : X -> X) : Prop := 
   forall (x y : X), m x (f y) = p (m x y) x.
