@@ -647,7 +647,11 @@ input.
 *) 
 
 Fixpoint inference (p : perceptron) (i : input) : nat :=
-(*write your answer here*)
+  match p, i with
+  | [], _ => 0
+  | _, [] => 0
+  | w :: p', x :: i' => (w * x) + inference p' i'
+  end.
 
 
 (*
@@ -657,7 +661,10 @@ then classify outputs class1. Otherwise, it outputs class2.
 *)
 
 Definition classify (x : nat) (thresh : nat) : class :=
-(*write your answer here*)
+  match x <=? thresh with
+  | true => class1
+  | false => class2
+  end.
 
 
 (*
@@ -666,7 +673,10 @@ of an input list.
 *)
 
 Fixpoint reducesum (i : input) : nat :=
-(*write your answer here*)
+  match i with
+  | [] => 0
+  | x :: i' => x + reducesum i'
+  end.
 
 
 (*
