@@ -297,11 +297,10 @@ as the proposition not_equilibrium below.
 *)
 
 Definition not_equilibrium (s : strategy) (u : player -> strategy -> nat) : Prop :=
-(*write your answer here*) 
-exists (s' : strategy), 
-(get_action p2 s = get_action p2 s' -> (u p1 s' <=? u p1 s) = false) 
-\/
-(get_action p1 s = get_action p1 s' -> (u p2 s' <=? u p2 s) = false).
+  exists (s' : strategy),
+  (get_action p2 s = get_action p2 s' /\ (u p1 s' <=? u p1 s) = false)
+  \/
+  (get_action p1 s = get_action p1 s' /\ (u p2 s' <=? u p2 s) = false).
 
 (*
 2.g (1pt). Prove Theorem gt3 which states that the strategy SILENT SILENT
@@ -309,7 +308,12 @@ is not an equilibrium given utility2.
 *)
 
 Theorem gt3 : not_equilibrium (actionpair silent silent) utility2.
-(*write your answer here*)
+Proof.
+  unfold not_equilibrium.
+  exists (actionpair betray silent).
+  left.
+  split; reflexivity.
+Qed.
 
 
 (*
@@ -320,7 +324,11 @@ is a sufficient condition for being an equilibrium.
 
 Theorem gt4 : forall (s : strategy) (u : player -> strategy -> nat), 
 dominant_strategy s u -> equilibrium s u.
-(*write your answer here*)
+Proof.
+  unfold dominant_strategy, equilibrium.
+  intros s u H s'.
+  split; intros _; apply H.
+Qed.
     
 
 (* ################################################################# *)
