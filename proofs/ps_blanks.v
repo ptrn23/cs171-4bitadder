@@ -781,7 +781,8 @@ each of the Peano Axioms.
 *)
 
 Definition isapeanomodel (X : Type) (o : X) (z : X) (f : X -> X) (p : X -> X -> X) (m : X -> X -> X) (l : X -> X -> Prop) : Prop :=
-(*write your answer here*) 
+  (peanoax1 X o f) /\ (peanoax2 X f) /\ (peanoax3 X p z f) /\ (peanoax4 X p f) /\
+  (peanoax5 X m z) /\ (peanoax6 X m p z f) /\ (peanoax7 X l p) /\ (peanoax8 X o f).
 
 
 (*
