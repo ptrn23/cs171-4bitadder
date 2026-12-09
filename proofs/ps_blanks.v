@@ -122,16 +122,16 @@ Implement the circuit as a function mygate2.
 
 Definition mygate2 (s1 s2 : signal) : signal :=
 (*
-> s1 and s1 are in an and gate, let output be a
-> s2 and s2 are in an and gate, let output be b
-> a and b are in an and gate, let output be c
-> s1 and s2 are in an and gate, let output be d
-> c and d are in an and gate, let output be e
+> s1 and s1 are in an nand gate, let output be a
+> s2 and s2 are in an nand gate, let output be b
+> a and b are in an nand gate, let output be c
+> s1 and s2 are in an nand gate, let output be d
+> c and d are in an nand gate, let output be e
 > return e
 > Q = (A.B) + (~A.~B)
 *)
   match s1, s2 with
-  | _, _ => and_gate (and_gate s1 s2) (and_gate (and_gate (s1 s1)) (and_gate (s2 s2)))
+  | _, _ => nand_gate (nand_gate (nand_gate s1 s1) (nand_gate s2 s2)) (nand_gate s1 s2)
   end.
 
 
@@ -145,7 +145,13 @@ Definition equalgates (g1 g2 : signal -> signal -> signal) : Prop :=
 forall (s1 s2 : signal), g1 s1 s2 = g2 s1 s2.
 
 Theorem c2 : equalgates mygate2 xnor_gate. 
-(*write your answer here*)
+Proof.
+  unfold equalgates.
+  intros s1 s2.
+  unfold mygate2.
+  unfold xnor_gate.
+  destruct s1, s2; reflexivity.
+Qed.
 
 
 (* ################################################################# *)
