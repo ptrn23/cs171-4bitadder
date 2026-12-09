@@ -147,7 +147,39 @@ Example eight :
   end
   {{ Y = Z * Z }}.
 Proof.
-Admitted.     
+  eapply hoare_seq with (Q := fun st => st X = 0).
+  - eapply hoare_seq with (Q := fun st => st Y = st X * st X).
+    + eapply hoare_consequence_post.
+      * apply hoare_while.
+        eapply hoare_seq.
+        -- apply hoare_asgn.
+        -- eapply hoare_consequence_pre.
+           ++ apply hoare_asgn.
+           ++ intros st [H _].
+              unfold assertion_sub, t_update in *.
+              simpl in *.
+              rewrite H.
+              repeat rewrite mul_add_distr_r.
+              repeat rewrite mul_add_distr_l.
+              lia.
+      * intros st [H1 H2].
+        simpl in *.
+        destruct (st X =? st Z) eqn:E.
+        -- rewrite eqb_eq in E. rewrite <- E. assumption.
+        -- simpl in H2. exfalso. apply H2. reflexivity.
+    + eapply hoare_consequence_pre.
+      * apply hoare_asgn.
+      * intros st H.
+        unfold assertion_sub, t_update in *.
+        simpl in *.
+        rewrite H. reflexivity.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st _.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      reflexivity.
+Qed.
 
 (*1pt. *)
 Example nine :
