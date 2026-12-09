@@ -121,7 +121,18 @@ Implement the circuit as a function mygate2.
 *)
 
 Definition mygate2 (s1 s2 : signal) : signal :=
-(*write your answer here*)
+(*
+> s1 and s1 are in an and gate, let output be a
+> s2 and s2 are in an and gate, let output be b
+> a and b are in an and gate, let output be c
+> s1 and s2 are in an and gate, let output be d
+> c and d are in an and gate, let output be e
+> return e
+> Q = (A.B) + (~A.~B)
+*)
+  match s1, s2 with
+  | _, _ => and_gate (and_gate s1 s2) (and_gate (and_gate (s1 s1)) (and_gate (s2 s2)))
+  end.
 
 
 (*
