@@ -260,7 +260,10 @@ get_action which fetches the action of player p under strategy s.
 *)
 
 Definition get_action (p : player) (s : strategy) :=
-(*write your answer here*)
+  match p, s with
+  | p1, actionpair a1 _ => a1
+  | p2, actionpair _ a2 => a2
+  end.
 
 
 (*
@@ -281,7 +284,11 @@ forall (s' : strategy),
 (get_action p1 s = get_action p1 s' -> (u p2 s' <=? u p2 s) = true).
 
 Theorem gt2 : equilibrium (actionpair betray betray) utility2.
-(*write your answer here*)
+Proof.
+  unfold equilibrium.
+  intros [a1 a2].
+  split; intros H; destruct a1, a2; simpl in *; try reflexivity; try discriminate.
+Qed.
 
 
 (*
