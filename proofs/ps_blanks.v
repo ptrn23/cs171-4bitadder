@@ -205,7 +205,16 @@ the table shown in the image link.
 *)
 
 Definition utility1 (p : player) (s : strategy) : nat :=
-(*write your answer here*)
+  match p, s with
+  | p1, actionpair betray betray => 5
+  | p1, actionpair betray silent => 3
+  | p1, actionpair silent betray => 0
+  | p1, actionpair silent silent => 2
+  | p2, actionpair betray betray => 5
+  | p2, actionpair betray silent => 0
+  | p2, actionpair silent betray => 3
+  | p2, actionpair silent silent => 2
+  end.
 
 
 (*
