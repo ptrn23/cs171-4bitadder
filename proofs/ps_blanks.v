@@ -343,8 +343,12 @@ regarding our favorite natural numbers.
 *)
 
 Theorem num0 : forall (n : nat), (even n = even (S n)) -> False.
-(*write your answer here*)
-
+Proof.
+  intros n.
+  induction n as [| n' IHn'].
+  - intros H. discriminate H.
+  - intros H. simpl in H. apply IHn'. symmetry. apply H.
+Qed.
 
 (*
 3.b (1pt). Assuming Axiom axone, prove Theorem num1 below which states
@@ -354,7 +358,14 @@ that any natural number is either even or not even (i.e. odd).
 Axiom axone : forall (n : nat), ((even n = true) -> False) -> (even (S n) = true).
 
 Theorem num1 : forall (n : nat), (even n = true) \/ ((even n = true) -> False).
-(*write your answer here*)
+Proof.
+  intros n.
+  induction n as [| n' IHn'].
+  - left. reflexivity.
+  - destruct IHn' as [Heven | Hodd].
+    + right. intros H. apply (num0 n'). rewrite Heven, H. reflexivity.
+    + left. apply axone. apply Hodd.
+Qed.
 
 
 (* ################################################################# *)
