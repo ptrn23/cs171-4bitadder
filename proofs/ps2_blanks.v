@@ -137,6 +137,7 @@ Proof.
 Qed.
 
 (*1pt. *)
+(* whatever that means *)
 Example eight :
   {{ True }}
   X := 0;
@@ -182,6 +183,7 @@ Proof.
 Qed.
 
 (*1pt. *)
+(* ang haba hahaha *)
 Example nine :
   {{ Z > 0 }}
   X := 1;
@@ -227,6 +229,7 @@ Proof.
 Qed.
 
 (*1pt. *)
+(* ang haba hahaha (2) *)
 Example ten :
   {{ Z > 0 }}
   X := 1;
