@@ -17,7 +17,13 @@ Example one :
     X := 3
   {{ Y = X }}.
 Proof.
-Admitted.
+  eapply hoare_consequence_pre.
+  - apply hoare_asgn.
+  - intros st H.
+    unfold assertion_sub, t_update in *.
+    simpl in *.
+    assumption.
+Qed.
 
 (*1pt. *)
 Example two : 
@@ -25,7 +31,13 @@ Example two :
     X := X + 1
   {{ Y = X }}.
 Proof.
-Admitted.
+  eapply hoare_consequence_pre.
+  - apply hoare_asgn.
+  - intros st H.
+    unfold assertion_sub, t_update in *.
+    simpl in *.
+    assumption.
+Qed.
 
 (*1pt. *)
 Example three : 
@@ -33,7 +45,13 @@ Example three :
   X := Y + 3
   {{ X > 3 }}.
 Proof.
-Admitted.
+  eapply hoare_consequence_pre.
+  - apply hoare_asgn.
+  - intros st H.
+    unfold assertion_sub, t_update in *.
+    simpl in *.
+    lia.
+Qed.
 
 (*1pt. *)
 Example four : 
@@ -41,7 +59,13 @@ Example four :
   X := X + 1
   {{ X > 0 }}.
 Proof.
-Admitted.
+  eapply hoare_consequence_pre.
+  - apply hoare_asgn.
+  - intros st H.
+    unfold assertion_sub, t_update in *.
+    simpl in *.
+    lia.
+Qed.
 
 (*1pt. *)
 Example five : 
