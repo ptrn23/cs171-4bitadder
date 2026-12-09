@@ -379,7 +379,11 @@ Qed.
 *)
 
 Theorem logic1 : forall (A B : Prop), (A /\ B -> False) -> A -> (B -> False).
-(*write your answer here*)
+Proof.
+  intros A B H1 H2 H3.
+  apply H1.
+  split; assumption.
+Qed.
 
 
 (*
@@ -387,7 +391,12 @@ Theorem logic1 : forall (A B : Prop), (A /\ B -> False) -> A -> (B -> False).
 *)
 
 Theorem logic2 : forall (A B : Prop), (A /\ B -> False) <-> (A -> (B -> False)).
-(*write your answer here*)
+Proof.
+  intros A B.
+  split; intros H.
+  - intros H1 H2. apply H. split; assumption.
+  - intros [H1 H2]. apply H; assumption.
+Qed.
 
 
 (*
@@ -400,7 +409,16 @@ Axiom axtwo : forall (A B : Prop), ((A -> False) -> B) -> ((B -> False) -> A).
 
 Theorem logic3 : forall (A B C D : Prop),
   (((A -> C) /\ ((B -> False) -> D)) /\ ((C /\ D) -> False)) -> (A -> C) /\ (C -> B).
-(*write your answer here*)
+Proof.
+  intros A B C D H.
+  destruct H as [[H1 H2] H3].
+  split.
+  - apply H1.
+  - intros H4.
+    apply axtwo with (A := B) (B := D).
+    + apply H2.
+    + intros H5. apply H3. split; assumption.
+Qed.
 
 
 (*
@@ -408,7 +426,7 @@ Theorem logic3 : forall (A B C D : Prop),
 *)
 
 Definition excluded_middle : Prop := 
-(*write your answer here*)
+  forall (P : Prop), P \/ (P -> False).
 
 (*
 4.5 (1pt). Assuming excluded_middle, prove the other direction of
@@ -417,7 +435,11 @@ De Morgan's Law, which also cannot be proven using constructivist assumptions.
 
 Theorem logic4 : forall (P Q : Prop), 
   excluded_middle -> (P -> False) /\ (Q -> False) -> ((P \/ Q) -> False).
-(*write your answer here*)
+Proof.
+  intros P Q _ [HP HQ] [H | H].
+  - apply HP. apply H.
+  - apply HQ. apply H.
+Qed.
 
 
 (* ################################################################# *)
