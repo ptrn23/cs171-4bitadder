@@ -693,7 +693,10 @@ class1.
 *)
 
 Definition getclass (i : input) (border : nat) : class :=
-(*write your answer here*)
+  match reducesum i <=? border with
+  | true => class1
+  | false => class2
+  end.
 
 
 (*
@@ -702,7 +705,10 @@ the perceptron correctly classifies a given input i, given a fixed thresh and bo
 *)
 
 Definition correct (p : perceptron) (thresh : nat) (border : nat) (i : input) : Prop :=
-(*write your answer here*)
+  match classify (inference p i) thresh with
+  | class1 => getclass i border = class1
+  | class2 => getclass i border = class2
+  end.
 
 
 (*
@@ -711,8 +717,7 @@ the perceptron correctly classifies any input i, given a fixed thresh and border
 *)
 
 Definition trained (p : perceptron) (thresh border : nat): Prop :=
-(*write your answer here*)
-
+  forall (i : input), correct p thresh border i.
 
 (*
 6.g (1pt). Prove the Theorem per1, which states that if our data consists only
