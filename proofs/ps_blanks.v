@@ -494,7 +494,12 @@ outputs the disk in which the file is stored (following specs above).
 *)
 
 Definition check_disk (f : file) : disk :=
-(*write your answer here*)
+  match f with
+  | lesson => disk_a
+  | quiz => disk_a
+  | grade => disk_b
+  | userdata => disk_c
+  end.
 
 
 (*
@@ -505,7 +510,32 @@ while the input student lesson read should return true.
 *)
 
 Definition check_access (u : user) (f : file) (p : privilege) : bool :=
-(*write your answer here*)
+  match u, f, p with
+  | student, lesson, read => true
+  | student, quiz, read => true
+  | student, grade, read => false
+  | student, userdata, read => false
+  | student, lesson, write => false
+  | student, quiz, write => false
+  | student, grade, write => false
+  | student, userdata, write => false
+  | teacher, lesson, read => true
+  | teacher, quiz, read => true
+  | teacher, grade, read => true
+  | teacher, userdata, read => true
+  | teacher, lesson, write => true
+  | teacher, quiz, write => true
+  | teacher, grade, write => true
+  | teacher, userdata, write => false
+  | admin, lesson, read => true
+  | admin, quiz, read => true
+  | admin, grade, read => true
+  | admin, userdata, read => true
+  | admin, lesson, write => true
+  | admin, quiz, write => true
+  | admin, grade, write => true
+  | admin, userdata, write => true
+  end.
 
 
 (*
@@ -514,8 +544,7 @@ user has the right privilege for a file, and False o.w.
 *)
 
 Definition access (u : user) (f : file) (p : privilege) : Prop :=
-(*write your answer here*)
-
+  check_access u f p = true.
 
 (*
 5.d (1pt). Prove Theorem caet1 which states that if a user is a teacher,
