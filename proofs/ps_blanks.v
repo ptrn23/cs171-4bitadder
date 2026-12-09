@@ -105,7 +105,13 @@ signal has s1 = ON, then your mygate circuit from 1.b automatically outputs ON.
 
 Theorem c1 : forall s1 s2 s3 s4 : signal,
   s1 = ON -> mygate s1 s2 s3 s4 = ON.
-(*write your answer here*)
+Proof.
+  intros s1 s2 s3 s4 H.
+  unfold mygate.
+  rewrite H.
+  simpl.
+  reflexivity.
+Qed.
 
 
 (*
