@@ -85,7 +85,17 @@ you defined in 1.a.
 *)
 
 Definition mygate (s1 s2 s3 s4 : signal) : signal :=
-(*write your answer here*)
+(*
+> s2 and s3 are in a nor gate, let output be a
+> s4 is in a not gate, let output be b
+> a and b are in an and gate, let output be c
+> s1 and c are in an or gate, let output be d
+> return d
+*)
+
+  match s1, s2, s3, s4 with
+  | _, _, _, _ => or_gate s1 (and_gate (nor_gate s2 s3) (not_gate s4))
+  end.
 
 
 (*
