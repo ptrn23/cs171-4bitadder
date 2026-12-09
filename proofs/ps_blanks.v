@@ -227,7 +227,11 @@ Definition dominant_strategy (s : strategy) (u : player -> strategy -> nat): Pro
 forall (p : player) (s' : strategy), (u p s' <=? u p s) = true.
 
 Theorem gt1 : dominant_strategy (actionpair betray betray) utility1.
-(*write your answer here*)
+Proof.
+  unfold dominant_strategy.
+  intros p [a1 a2].
+  destruct p, a1, a2; reflexivity.
+Qed.
 
 
 (*
