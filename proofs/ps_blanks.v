@@ -757,13 +757,13 @@ Definition peanoax2 (X : Type) (f : X -> X) : Prop :=
   forall (x y : X), (f x = f y) -> (x = y).
 
 Definition peanoax3 (X : Type) (p : X -> X -> X) (z : X) (f : X -> X) : Prop :=
-  forall (x : X), p x z = x.
+  forall (x : X), p x z = f x.
 
 Definition peanoax4 (X : Type) (p : X -> X -> X) (f : X -> X) : Prop :=
   forall (x y : X), p x (f y) = f (p x y).
 
 Definition peanoax5 (X : Type) (m : X -> X -> X) (z : X) : Prop := 
-  forall (x : X), m x z = z.
+  forall (x : X), m x z = x.
 
 Definition peanoax6 (X : Type) (m : X -> X -> X) (p : X -> X -> X) (z : X) (f : X -> X) : Prop := 
   forall (x y : X), m x (f y) = p (m x y) x.
@@ -793,35 +793,83 @@ HINT: You may use 'Search' to check existing Rocq theorems.
 *)
 
 Theorem natpax1 : peanoax1 nat O S.
-(*write your answer here*)
+Proof.
+  unfold peanoax1.
+  intros x H.
+  discriminate H.
+Qed.
 
 
 Theorem natpax2 : peanoax2 nat S.
-(*write your answer here*)
+Proof.
+  unfold peanoax2.
+  intros x y H.
+  injection H as H1.
+  rewrite H1.
+  reflexivity.
+Qed.
 
 
 Theorem natpax3 : peanoax3 nat plus (S O) S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax3.
+  intros x.
+  induction x as [| x' IHx'].
+  - reflexivity.
+  - simpl. rewrite IHx'. reflexivity.
+Qed.
 
 Theorem natpax4 : peanoax4 nat plus S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax4.
+  intros x y.
+  symmetry.
+  apply plus_n_Sm.
+Qed.
 
 Theorem natpax5 : peanoax5 nat mult (S O).
-(*write your answer here*)
-
+Proof.
+  unfold peanoax5.
+  intros x.
+  induction x as [| x' IHx'].
+  - reflexivity.
+  - simpl. rewrite IHx'. reflexivity.
+Qed.
 
 Theorem natpax6 : peanoax6 nat mult plus (S O) S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax6.
+  intros x y.
+  symmetry.
+  apply mult_n_Sm.
+Qed.
 
 Theorem natpax7 : peanoax7 nat le plus.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax7.
+  intros x y.
+  split; intros H.
+  - induction H as [| m Hle IH].
+    + exists 0. apply plus_n_O.
+    + destruct IH as [n Hn].
+      exists (S n).
+      rewrite Hn.
+      apply plus_n_Sm.
+  - destruct H as [n Hn].
+    subst y.
+    induction n as [| n' IHn'].
+    + rewrite <- plus_n_O. apply le_n.
+    + rewrite <- plus_n_Sm. apply le_S. apply IHn'.
+Qed.
 
 Theorem natpax8 : peanoax8 nat O S.
-(*write your answer here*)
+Proof.
+  unfold peanoax8.
+  intros _ P [H0 Hs] x.
+  induction x as [| x' IHx'].
+  - apply H0.
+  - apply Hs. apply IHx'.
+Qed.
 
 
 (*
@@ -829,6 +877,11 @@ Theorem natpax8 : peanoax8 nat O S.
 *)
 
 Theorem natisapeanomodel : isapeanomodel nat O (S O) S plus mult le .
+Proof.
+  unfold isapeanomodel.
+  repeat split; try apply natpax1; try apply natpax2; try apply natpax3; try apply natpax4;
+  try apply natpax5; try apply natpax6; try apply natpax7; try apply natpax8.
+Qed.
       
 
 (*
