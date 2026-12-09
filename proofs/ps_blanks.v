@@ -469,16 +469,24 @@ read privilege to all other disks.
 *)
 
 Inductive user : Type :=
-(*write your answer here*)
+  | student
+  | teacher
+  | admin.
 
 Inductive file : Type :=
-(*write your answer here*)
+  | lesson
+  | quiz
+  | grade
+  | userdata.
 
 Inductive disk : Type :=
-(*write your answer here*)
+  | disk_a
+  | disk_b
+  | disk_c.
 
 Inductive privilege : Type :=
-(*write your answer here*)
+  | read
+  | write.
 
 (*
 5.b (1pt). Define the function check_disk such that given an input file,
