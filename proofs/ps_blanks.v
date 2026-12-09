@@ -531,9 +531,9 @@ Definition check_access (u : user) (f : file) (p : privilege) : bool :=
   | admin, quiz, read => true
   | admin, grade, read => true
   | admin, userdata, read => true
-  | admin, lesson, write => true
-  | admin, quiz, write => true
-  | admin, grade, write => true
+  | admin, lesson, write => false
+  | admin, quiz, write => false
+  | admin, grade, write => false
   | admin, userdata, write => true
   end.
 
@@ -552,7 +552,13 @@ then the teacher does not have write privilege to userdata files.
 *)
 
 Theorem caet1 : forall u, u = teacher -> ((access u userdata write) -> False).
-(*write your answer here*)
+Proof.
+  intros u H1 H2.
+  unfold access in H2.
+  rewrite H1 in H2.
+  simpl in H2.
+  discriminate H2.
+Qed.
 
 
 (*
@@ -561,7 +567,12 @@ he is given read / write privileges on userdata files.
 *)
 
 Theorem caet2 : forall (u : user) (p : privilege), u = admin -> access u userdata p.
-(*write your answer here*)
+Proof.
+  intros u p H1.
+  unfold access.
+  rewrite H1.
+  destruct p; simpl; reflexivity.
+Qed.
 
 
 (*
@@ -572,7 +583,11 @@ the user is necessarily a teacher.
 
 Theorem caet3 : forall u f, ((f = quiz) \/ (f = lesson)) -> 
 (access u lesson write /\ access u quiz write) -> u = teacher.
-(*write your answer here*)
+Proof.
+  intros u f _ [H2a H2b].
+  unfold access in H2a, H2b.
+  destruct u; simpl in *; try discriminate; reflexivity.
+Qed.
 
 
 (*
@@ -582,7 +597,12 @@ to lesson / quiz, but no write access.
 
 Theorem caet4 : forall u, u = student -> access u lesson read /\ 
 access u quiz read /\ (access u lesson write -> False) /\ (access u quiz write -> False).
-(*write your answer here*)
+Proof.
+  intros u H.
+  rewrite H.
+  unfold access.
+  repeat split; try reflexivity; intros Hfalse; discriminate Hfalse.
+Qed.
 
 
 (*
@@ -591,7 +611,12 @@ read access to all files.
 *)
 
 Theorem caet5 : forall u f, u = admin -> access u f read.
-(*write your answer here*)
+Proof.
+  intros u f H.
+  rewrite H.
+  unfold access.
+  destruct f; reflexivity.
+Qed.
 
 
 (*
