@@ -96,9 +96,24 @@ Axiom axone: forall X a (st : state), ((st X > a) /\ (st X <=? a) = true) -> Fal
 Example six :
   {{ X > 2 }}
   if X > 2 then Y := 1 else Y := 0 end
-  {{ Y = 1}}.
+  {{ Y = 1 }}.
 Proof.
-Admitted. 
+  apply hoare_if.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st H.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      reflexivity.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st [H1 H2].
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      destruct (st X <=? 2) eqn:E.
+      * exfalso. apply (axone X 2 st). split; assumption.
+      * simpl in H2. exfalso. apply H2. reflexivity.
+Qed.
 
 (*1pt. *)
 Example seven :
@@ -106,7 +121,20 @@ Example seven :
   while X > 0 do X := X - 1 end
   {{ X = 0 }}.
 Proof.
-Admitted.
+  eapply hoare_consequence_post.
+  - apply hoare_while.
+    eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st H.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      lia.
+  - intros st [H1 H2].
+    simpl in *.
+    destruct (st X <=? 0) eqn:E.
+    + rewrite leb_le in E. lia.
+    + simpl in H2. exfalso. apply H2. reflexivity.
+Qed.
 
 (*1pt. *)
 Example eight :
