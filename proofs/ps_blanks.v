@@ -728,8 +728,16 @@ to satisfy the trained proposition.
 
 Theorem per1 : 
   forall p thresh border, (border = 10) -> (forall (i : input), i = [1;1;1] \/ i = [5;5;5]) -> (p = [3;3;3]) -> (thresh = 10) -> trained p thresh border.
-(*write your answer here*)
-
+Proof.
+  intros p thresh border Hborder Hi Hp Hthresh.
+  unfold trained.
+  intros i.
+  unfold correct.
+  rewrite Hp, Hthresh, Hborder.
+  destruct (Hi i) as [H1 | H2].
+  - rewrite H1. simpl. reflexivity.
+  - rewrite H2. simpl. reflexivity.
+Qed.
 
 (*
 7. (8pts TOTAL). PEANO AXIOMS. For math fans, we'll prove that nat is a model of the Peano Axioms.
