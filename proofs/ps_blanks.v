@@ -893,8 +893,7 @@ Definition groupaxone (X : Type) (o : X) (p : X -> X -> X) : Prop :=
 forall (x : X), exists (y : X), p x y = o.
 
 Definition notgroupaxone (X : Type) (o : X) (p : X -> X -> X) : Prop := 
-(*write your answer here*)
-
+~ groupaxone X o p.
 
 (*
 7.f (1pt). Prove Theorem natisnotagroup which states that nat fails to satisfy Axiom groupaxone,
@@ -902,6 +901,14 @@ so that nat is not a model of Group Theory.
 *)
 
 Theorem natisnotagroup : notgroupaxone nat O plus.
+Proof.
+  unfold notgroupaxone, groupaxone.
+  intros H.
+  specialize (H (S O)).
+  destruct H as [y Hy].
+  simpl in Hy.
+  discriminate Hy.
+Qed.
 
 
 
