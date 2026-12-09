@@ -74,7 +74,20 @@ Example five :
   X := X + 2
   {{ X > 5 }}.
 Proof.
-Admitted.
+  eapply hoare_seq with (Q := fun st => st X > 3).
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st H.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      lia.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st H.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      lia.
+Qed.
 
 (*1pt. *)
 Axiom axone: forall X a (st : state), ((st X > a) /\ (st X <=? a) = true) -> False.
