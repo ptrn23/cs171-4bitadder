@@ -33,26 +33,49 @@ Inductive signal : Type :=
 *)
 
 Definition not_gate (s : signal) : signal :=
-(*write your answer here*)
+  match s with
+  | ON => OFF
+  | OFF => ON
+  end.
 
 Definition or_gate (s1 s2 : signal) : signal :=
-(*write your answer here*)
+  match s1, s2 with
+  | ON, _ => ON
+  | _, ON => ON
+  | OFF, OFF => OFF
+  end.
 
 Definition and_gate (s1 s2 : signal) : signal :=
-(*write your answer here*)
+  match s1, s2 with
+  | ON, ON => ON
+  | _, _ => OFF
+  end.
 
 Definition xor_gate (s1 s2 : signal) : signal :=
-(*write your answer here*)
+  match s1, s2 with
+  | ON, OFF => ON
+  | OFF, ON => ON
+  | _, _ => OFF
+  end.
 
 Definition xnor_gate (s1 s2 : signal) : signal :=
-(*write your answer here*)
+  match s1, s2 with
+  | ON, ON => ON
+  | OFF, OFF => ON
+  | _, _ => OFF
+  end.
 
 Definition nor_gate (s1 s2 : signal) : signal :=
-(*write your answer here*)
+  match s1, s2 with
+  | OFF, OFF => ON
+  | _, _ => OFF
+  end.
 
 Definition nand_gate (s1 s2 : signal) : signal :=
-(*write your answer here*)
-
+  match s1, s2 with
+  | ON, ON => OFF
+  | _, _ => ON
+  end.
 
 (*
 1.b (1pt). Take a look at this circuit image:
