@@ -190,9 +190,41 @@ Example nine :
     X := X + 1;
     Y := Y + (2 * X)
   end
-  {{ Y = Z * (Z + 1)}}.
+  {{ Y = Z * (Z + 1) }}.
 Proof.
-Admitted.
+  eapply hoare_seq with (Q := fun st => st X = 1).
+  - eapply hoare_seq with (Q := fun st => st Y = st X * (st X + 1)).
+    + eapply hoare_consequence_post.
+      * apply hoare_while.
+        eapply hoare_seq.
+        -- apply hoare_asgn.
+        -- eapply hoare_consequence_pre.
+           ++ apply hoare_asgn.
+           ++ intros st [H _].
+              unfold assertion_sub, t_update in *.
+              simpl in *.
+              rewrite H.
+              repeat rewrite mul_add_distr_r.
+              repeat rewrite mul_add_distr_l.
+              lia.
+      * intros st [H1 H2].
+        simpl in *.
+        destruct (st X =? st Z) eqn:E.
+        -- rewrite eqb_eq in E. rewrite <- E. assumption.
+        -- simpl in H2. exfalso. apply H2. reflexivity.
+    + eapply hoare_consequence_pre.
+      * apply hoare_asgn.
+      * intros st H.
+        unfold assertion_sub, t_update in *.
+        simpl in *.
+        reflexivity.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st _.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      reflexivity.
+Qed.
 
 (*1pt. *)
 Example ten :
@@ -203,6 +235,45 @@ Example ten :
     Y := Y + (2 * X);
     X := X + 1
   end
-  {{ Y = Z * (Z + 1)}}.
+  {{ Y = Z * (Z + 1) }}.
 Proof.
-Admitted.
+  eapply hoare_seq with (Q := fun st => st X = 1).
+  - eapply hoare_seq with (Q := fun st => st Y = (st X - 1) * st X /\ st X >= 1).
+    + eapply hoare_consequence_post.
+      * apply hoare_while.
+        eapply hoare_seq.
+        -- apply hoare_asgn.
+        -- eapply hoare_consequence_pre.
+           ++ apply hoare_asgn.
+           ++ intros st [[H1 H2] _].
+              unfold assertion_sub, t_update in *.
+              simpl in *.
+              destruct (st X) as [| k].
+              ** lia.
+              ** replace (S k - 1) with k in H1 by lia.
+                 replace (S k + 1 - 1) with (S k) by lia.
+                 rewrite H1.
+                 rewrite mul_comm with (n := k).
+                 rewrite mul_add_distr_l, mul_succ_r.
+                 lia.
+      * intros st [[H1 H2] H3].
+        simpl in *.
+        destruct (st X - 1 =? st Z) eqn:E.
+        -- rewrite eqb_eq in E.
+           rewrite E in H1.
+           replace (st X) with (st Z + 1) in H1 by lia.
+           assumption.
+        -- simpl in H3. exfalso. apply H3. reflexivity.
+    + eapply hoare_consequence_pre.
+      * apply hoare_asgn.
+      * intros st H.
+        unfold assertion_sub, t_update in *.
+        simpl in *.
+        rewrite H. lia.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + intros st _.
+      unfold assertion_sub, t_update in *.
+      simpl in *.
+      reflexivity.
+Qed.
